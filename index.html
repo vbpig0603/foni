@@ -4,62 +4,62 @@
 <meta name="description" content="地底一口氣：養人物、接管線、組合資源，把電、水、氧氣和食物做成閉環的地底基地遊戲。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
-:root{color-scheme:dark;--ink:#1a1613;--pa:#cfc5ab;--pb:#b9ad90;--dk:#23282a;--dl:#343b3c;--tx:#ddd5c2;--mu:#a29b89;--red:#a8422b;--line:#0f1011;--ic:#4a4f48;--hi:#4a5150;--hv:#465050;--card:#23282ae8;--warn:#3a2a24;--wl:#6d4634;--low:#e98065;--tr:#0f1213;--rad:3px}
+:root{color-scheme:dark;--ink:#1f1814;--pa:#e9a94a;--pb:#d8973c;--dk:#39414b;--dl:#4a5460;--tx:#f7f0e1;--mu:#c3c9ce;--red:#c04a36;--line:#1f1814;--ic:#77858a;--hi:#5a6673;--hv:#5c6977;--card:#39414bf2;--warn:#5a4030;--wl:#9a6a4c;--low:#ffa78c;--tr:#20252c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;overflow:hidden;background:#0d0f11;color:var(--tx);font:400 14px/1.4 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;user-select:none;-webkit-user-select:none}
+body{margin:0;overflow:hidden;background:#1c1512;color:var(--tx);font:400 14px/1.4 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;user-select:none;-webkit-user-select:none}
 #map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 button:focus-visible{outline:2px solid #e8dcae;outline-offset:1px}
-.pan{background:var(--dk);border:2px solid var(--line);border-radius:3px;box-shadow:inset 0 0 0 1px var(--hi),0 4px 14px #0009}
-h2{font:900 17px/1.25 "Noto Serif TC",serif;margin:0}
+.pan{background:var(--dk);border:3px solid var(--line);border-radius:12px;box-shadow:inset 0 0 0 1px var(--hi),0 4px 14px #0009}
+h2{font:900 17px/1.25 "Noto Sans TC","PingFang TC",sans-serif;margin:0}
 #top{position:absolute;left:0;right:0;top:0;height:50px;display:flex;align-items:center;gap:14px;padding:0 12px;border-width:0 0 2px;border-radius:0}
-#day{font:900 18px "Noto Serif TC",serif;white-space:nowrap}
+#day{font:900 18px "Noto Sans TC","PingFang TC",sans-serif;white-space:nowrap}
 #clock{width:64px;height:6px;background:var(--tr);flex:none}#clock i{display:block;height:100%;background:var(--pb)}
-#spd{display:flex;gap:2px;flex:none}#spd button{width:32px;height:30px;background:var(--dl);border-radius:2px;font-weight:700}#spd .on{background:var(--pa);color:var(--ink)}
+#spd{display:flex;gap:2px;flex:none}#spd button{width:32px;height:30px;background:var(--dl);border-radius:8px;font-weight:700}#spd .on{background:var(--pa);color:var(--ink)}
 #res{display:flex;gap:14px;white-space:nowrap}#res span{color:var(--mu);font-size:13px}#res b{color:var(--tx);font-size:15px;margin-left:4px;font-variant-numeric:tabular-nums}#res .low b{color:var(--low)}
 #loop{margin-left:auto;display:flex;gap:12px;flex:none;height:40px;align-items:center;padding:0 6px}#loop:hover{background:var(--dl)}#loop>span{width:62px;font-size:13px;display:block;text-align:left}#loop span span{display:flex;justify-content:space-between}
 .bar{display:block;height:5px;background:var(--tr);position:relative;overflow:hidden}.bar i{display:block;height:100%}#loop .bar::after{content:"";position:absolute;left:80%;width:2px;top:0;bottom:0;background:var(--tx)}
 #crew{position:absolute;left:10px;top:62px;width:196px;display:grid;gap:4px}
 #crew button{display:grid;grid-template-columns:44px 1fr;gap:0 8px;text-align:left;padding:4px 8px 4px 4px;align-items:center;background:var(--card)}
 #crew button:hover,#crew .on{background:var(--dl)}#crew canvas{width:44px;height:44px;grid-row:span 2;background:var(--ic);border:1px solid var(--line)}
-#crew b{font-weight:700}#crew small{color:var(--mu);font-size:13px;margin-left:6px}#crew em{font-style:normal;color:#1a1613;background:#d3b25c;border-radius:2px;padding:0 5px;font-size:13px;float:right}
+#crew b{font-weight:700}#crew small{color:var(--mu);font-size:13px;margin-left:6px}#crew em{font-style:normal;color:#1a1613;background:#f0c860;border-radius:8px;padding:0 5px;font-size:13px;float:right}
 #crew .bars{display:grid;gap:3px}
 #right{position:absolute;right:10px;top:62px;width:290px;display:grid;gap:8px;max-height:calc(100% - 130px);grid-template-rows:auto auto minmax(0,auto)}
 #goal{padding:10px 12px;text-align:left;width:100%}#goal small{display:flex;justify-content:space-between;color:var(--mu);font-size:13px}#goal p{margin:4px 0 0;color:var(--mu);font-size:13px}
-#al{display:grid;gap:4px;justify-items:end}#al button{background:var(--warn);border:1px solid var(--wl);border-radius:2px;padding:4px 10px;font-size:13px}#al .bad{background:var(--red);border-color:#d8735a}#al .new{background:#d3b25c;color:var(--ink);font-weight:700}
+#al{display:grid;gap:4px;justify-items:end}#al button{background:var(--warn);border:1px solid var(--wl);border-radius:8px;padding:4px 10px;font-size:13px}#al .bad{background:var(--red);border-color:#d8735a}#al .new{background:#f0c860;color:var(--ink);font-weight:700}
 #sheet{padding:12px;overflow-y:auto}#sheet[hidden],#menu[hidden],#hover[hidden],#end[hidden]{display:none}
 #sheet p{margin:4px 0 8px;color:var(--mu)}.hd{display:flex;justify-content:space-between;gap:8px;align-items:start}.x{width:30px;height:30px;font-size:20px;flex:none;margin:-4px -6px 0 0}.x:hover{background:var(--dl)}
 .st{display:grid;grid-template-columns:auto 1fr 28px;gap:5px 10px;align-items:center;font-size:13px;margin:8px 0}.st b{text-align:right}
-.row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.btn{min-height:32px;padding:0 11px;border-radius:2px;background:var(--pa);color:var(--ink);font-weight:700;font-size:13px}.btn:hover{background:#e3dac2}.btn.alt{background:var(--dl);color:var(--tx)}.btn.alt:hover{background:var(--hv)}.btn.red{background:var(--red);color:#fff}
-.tag{display:inline-block;padding:3px 9px;background:var(--dl);border-radius:2px;font-size:13px}.kv{display:flex;flex-wrap:wrap;gap:4px}.kv span{background:var(--dl);padding:3px 8px;border-radius:2px;font-size:13px}.kv .bad{background:var(--red);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.btn{min-height:32px;padding:0 11px;border-radius:8px;background:var(--pa);color:var(--ink);font-weight:700;font-size:13px}.btn:hover{background:#f4bd68}.btn.alt{background:var(--dl);color:var(--tx)}.btn.alt:hover{background:var(--hv)}.btn.red{background:var(--red);color:#fff}
+.tag{display:inline-block;padding:3px 9px;background:var(--dl);border-radius:8px;font-size:13px}.kv{display:flex;flex-wrap:wrap;gap:4px}.kv span{background:var(--dl);padding:3px 8px;border-radius:8px;font-size:13px}.kv .bad{background:var(--red);color:#fff}
 #dock{position:absolute;left:10px;bottom:10px;display:grid;gap:6px;justify-items:start;max-width:calc(100% - 20px)}
-#tool{display:flex;gap:3px;padding:5px}#tool button{height:42px;padding:0 13px;border-radius:2px;background:var(--dl);font-weight:700;display:flex;gap:8px;align-items:center;white-space:nowrap}#tool button:hover{background:var(--hv)}#tool .on{background:var(--pa);color:var(--ink)}
+#tool{display:flex;gap:3px;padding:5px}#tool button{height:42px;padding:0 13px;border-radius:8px;background:var(--dl);font-weight:700;display:flex;gap:8px;align-items:center;white-space:nowrap}#tool button:hover{background:var(--hv)}#tool .on{background:var(--pa);color:var(--ink)}
 kbd{font:500 13px "Noto Sans TC",sans-serif;opacity:.65}
 #menu{padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px;width:min(660px,calc(100vw - 20px))}
-#menu button{display:grid;grid-template-columns:52px 1fr;gap:0 8px;text-align:left;padding:6px;background:var(--dl);border-radius:2px;align-items:center}#menu button:hover{background:var(--hv)}#menu .on{outline:2px solid var(--pa)}
+#menu button{display:grid;grid-template-columns:52px 1fr;gap:0 8px;text-align:left;padding:6px;background:var(--dl);border-radius:8px;align-items:center}#menu button:hover{background:var(--hv)}#menu .on{outline:2px solid var(--pa)}
 #menu canvas{width:52px;height:52px;grid-row:span 2}#menu b{line-height:1.2;align-self:end}#menu small{color:var(--mu);font-size:13px;align-self:start}#menu .no small{color:var(--low)}
 #hint{padding:7px 12px;font-size:13px}#hint:empty{display:none}#hint b{margin-right:8px}#hint button{margin-left:8px;text-decoration:underline}
-#view{position:absolute;right:10px;bottom:10px;display:flex;gap:3px;padding:5px}#view button{height:42px;padding:0 12px;background:var(--dl);border-radius:2px;font-weight:700}#view .on{background:var(--pa);color:var(--ink)}
+#view{position:absolute;right:10px;bottom:10px;display:flex;gap:3px;padding:5px}#view button{height:42px;padding:0 12px;background:var(--dl);border-radius:8px;font-weight:700}#view .on{background:var(--pa);color:var(--ink)}
 #hover{position:absolute;pointer-events:none;padding:7px 11px;font-size:13px;max-width:270px;background:var(--dk)}#hover b{font-size:14px}#hover div{color:var(--mu)}#hover .bad{color:var(--low)}
-#toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:var(--pa);color:var(--ink);padding:7px 16px;border-radius:2px;font-weight:700;opacity:0;transition:opacity .15s;pointer-events:none}
-#end{position:absolute;inset:0;background:#0b0d0ed9;display:grid;place-items:center}#end>div{width:min(420px,90vw);padding:28px}#end h1{font:900 38px/1.1 "Noto Serif TC",serif;margin:0 0 10px}
+#toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:var(--pa);color:var(--ink);padding:7px 16px;border-radius:8px;font-weight:700;opacity:0;transition:opacity .15s;pointer-events:none}
+#end{position:absolute;inset:0;z-index:9;background:#0b0d0ed9;display:grid;place-items:center}#end>div{width:min(420px,90vw);padding:28px}#end h1{font:900 38px/1.1 "Noto Sans TC","PingFang TC",sans-serif;margin:0 0 10px}
 @media(max-width:1180px){#res{gap:9px}#res span{font-size:13px}#clock{display:none}#loop{gap:7px}#loop>span{width:50px}#top{gap:9px}}
-@media(max-width:1000px){#top{height:78px;flex-wrap:wrap;padding:4px 10px;gap:0 12px}#res{order:3;width:100%}#crew,#right{top:88px}#crew{width:54px}#crew button{grid-template-columns:44px;padding:4px}#crew .t{display:none}#right{width:230px;max-height:calc(100% - 310px)}#tool kbd{display:none}#tool button{padding:0 9px}#view{bottom:70px;display:grid}#view button{height:34px}}
-h3{font:700 14px/1.3 "Noto Sans TC",sans-serif;margin:14px 0 6px}.looks{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.looks button{min-height:44px;background:var(--dl);border-radius:2px;font-weight:700;font-size:13px}.looks button:hover{background:var(--hv)}.looks .on{background:var(--pa);color:var(--ink)}.looks+p{font-size:13px}
-/* 各風格的介面色 */
-:root[data-look=paint]{--pa:#d9c08a;--pb:#b89c63;--dk:#1d1f24;--dl:#2e3239;--hv:#40464f;--hi:#3c414a;--card:#1d1f24e8;--ic:#3b3a38}
-:root[data-look=noir]{--pa:#e8d9a8;--pb:#c9b77c;--dk:#0a1013;--dl:#18242a;--hv:#263840;--hi:#1f2f36;--card:#0a1013e0;--line:#04080a;--tx:#d9e2dc;--mu:#8fa3a3;--ic:#7c8f88}
-:root[data-look=blue]{--pa:#cfe6f2;--pb:#8fbdd6;--ink:#0b2540;--dk:#0d2a49;--dl:#173d63;--hv:#23527f;--hi:#5f9cc0;--line:#081a2e;--card:#0d2a49f0;--tx:#dcecf5;--mu:#93b8cf;--ic:#0f3052;--tr:#071a2e}
-:root[data-look=print]{color-scheme:light;--pa:#3f2d20;--pb:#7a5c3c;--ink:#f3e8cd;--dk:#eadcb9;--dl:#d9c79e;--hv:#cbb588;--hi:#f5ebd0;--line:#4a3526;--card:#eadcb9f2;--tx:#2e2119;--mu:#6b5540;--red:#a03a22;--ic:#dccba4;--warn:#f0d9b4;--wl:#a03a22;--low:#a03a22;--tr:#bba87e}
-:root[data-look=print] #al .new,:root[data-look=print] #crew em,:root[data-look=print] .who em{color:#2e2119}:root[data-look=print] .kind.on{color:#2e2119!important}:root[data-look=print] #al .bad{color:#fff}
-:root[data-look=pixel]{--pa:#e6d6b0;--pb:#c8b08c;--dk:#1a1622;--dl:#3b2f3f;--hv:#54414a;--hi:#54414a;--line:#0d0b14;--card:#1a1622f0;--tx:#fbf3d8;--mu:#b8a58c;--ic:#54414a}:root[data-look=pixel] *{border-radius:0!important}
+@media(max-width:1000px){#top{height:78px;flex-wrap:wrap;padding:4px 10px;gap:0 12px}#res{order:3;width:100%}#crew,#right{top:88px}#town{top:88px}#crew{width:54px}#crew button{grid-template-columns:44px;padding:4px}#crew .t{display:none}#right{width:230px;max-height:calc(100% - 310px)}#tool kbd{display:none}#tool button{padding:0 9px}#view{bottom:70px;display:grid}#view button{height:34px}}
+h3{font:700 14px/1.3 "Noto Sans TC",sans-serif;margin:14px 0 6px}
+/* 小鎮與幹線 */
+#town{position:absolute;left:50%;top:60px;transform:translateX(-50%);display:flex;padding:3px;gap:3px;z-index:1}#town button{height:36px;padding:0 13px;border-radius:8px;font-weight:700;white-space:nowrap;position:relative;background:var(--dl)}#town button:hover{background:var(--hv)}#town .on{background:var(--pa)!important;color:var(--ink)}#town i{position:absolute;right:-3px;top:-4px;width:13px;height:13px;border-radius:50%;background:#f0553c;border:2px solid var(--line)}
+#town .tk{background:none;color:var(--mu);padding:0 9px;font-size:13px}#town .go{color:#8fdcf4}#town .tk.on{color:var(--ink)}
+.tws{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.tw{background:var(--dl);border-radius:8px;padding:8px 9px;font-size:13px;display:grid;gap:3px;align-content:start}.tw em{font-style:normal;color:var(--low)}.mini{display:grid;grid-template-columns:18px 1fr;align-items:center;gap:4px}.mini i{font-style:normal}
+.fl{display:grid;grid-template-columns:46px 1fr auto 1fr;gap:0 5px;align-items:center;margin-top:8px;font-size:13px}.fl>b{border-left:5px solid var(--c);padding-left:6px}.fl small{font-size:13px;line-height:1.25;color:var(--mu)}.fl small:last-of-type{text-align:right}.fl p{grid-column:1/-1;margin:2px 0 0 11px!important;font-size:13px}.fl p:empty{display:none}.seg{display:flex;gap:2px}.seg button{width:32px;height:34px;background:var(--dl);border-radius:8px;font-weight:700}.seg .on{background:var(--c);color:var(--ink)}.compact .seg button{width:42px;height:44px}
+.rp{display:grid;grid-template-columns:44px 1fr auto;gap:3px 8px;font-size:13px;font-variant-numeric:tabular-nums}.rp i{font-style:normal;color:var(--mu)}.rp .dn{color:var(--low)}.rp .up{color:#a8dc8c}#sheet .wk{color:var(--low);font-weight:700}.row .new{min-height:32px;padding:0 11px;border-radius:8px;background:#f0c860;color:var(--ink);font-weight:700;font-size:13px}
 /* 精簡模式 */
+.compact #town{top:8px;height:48px;left:calc(50% - 22px)}.compact #town button{height:100%;padding:0 10px}.compact #town .tk{padding:0 7px}.compact .row .new{min-height:44px}
 .compact #res,.compact #clock,.compact #view,.compact #hover{display:none}
-.compact #top{left:8px;right:auto;top:8px;height:48px;padding:0 6px 0 12px;gap:10px;border-width:2px;border-radius:3px;flex-wrap:nowrap}.compact #spd button{width:44px;height:40px;font-size:15px}
-.compact #loop{position:fixed;right:8px;top:8px;height:48px;background:var(--dk);border:2px solid var(--line);border-radius:3px;gap:8px;padding:0 10px;margin:0}.compact #loop>span{width:42px}
+.compact #top{left:8px;right:auto;top:8px;height:48px;padding:0 6px 0 12px;gap:10px;border-width:2px;border-radius:12px;flex-wrap:nowrap}.compact #spd button{width:44px;height:40px;font-size:15px}
+.compact #loop{position:fixed;right:8px;top:8px;height:48px;background:var(--dk);border:3px solid var(--line);border-radius:12px;gap:8px;padding:0 10px;margin:0}.compact #loop>span{width:42px}
 .compact #right{position:static;display:contents}
 .compact #goal{position:absolute;left:8px;top:62px;width:auto;max-width:210px;min-height:40px;padding:5px 12px;display:flex;gap:10px;align-items:center;font-size:13px;z-index:1}.compact #goal b{font-weight:700}
 .compact #al{position:absolute;left:50%;top:62px;transform:translateX(-50%);display:flex;gap:6px;z-index:1}.compact #al button{min-height:40px;font-size:14px;font-weight:700;white-space:nowrap}
@@ -71,13 +71,14 @@ h3{font:700 14px/1.3 "Noto Sans TC",sans-serif;margin:14px 0 6px}.looks{display:
 .compact #menu{position:absolute;left:8px;right:84px;bottom:8px;width:auto;display:block;z-index:3;padding:6px}.compact #menu[hidden]{display:none}.cats{display:flex;gap:4px;margin-bottom:6px}.cats button{display:block!important;flex:1;height:42px;padding:0!important;text-align:center!important;font-weight:700}.cats .on{background:var(--pa)!important;color:var(--ink);outline:0!important}
 .cards{display:flex;gap:6px;overflow-x:auto;overscroll-behavior:contain}.compact #menu .cards button{flex:none;width:106px;grid-template-columns:1fr;justify-items:center;text-align:center}.compact #menu .cards canvas{grid-row:auto;width:56px;height:56px}
 .compact #sheet{position:absolute;left:8px;top:62px;bottom:64px;width:min(310px,calc(100vw - 92px));height:max-content;max-height:calc(100% - 126px);z-index:4;overscroll-behavior:contain}.compact .x{width:44px;height:44px;margin:-10px -10px 0 0}
-.who{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;width:100%;text-align:left;padding:5px 0;min-height:52px}.who canvas{width:44px;height:44px;background:var(--ic)}.who small{color:var(--mu);font-size:13px}.who em{font-style:normal;float:right;background:#d3b25c;color:var(--ink);padding:0 5px;font-size:13px;border-radius:2px}.who .bar{margin-top:5px}
+.who{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;width:100%;text-align:left;padding:5px 0;min-height:52px}.who canvas{width:44px;height:44px;background:var(--ic)}.who small{color:var(--mu);font-size:13px}.who em{font-style:normal;float:right;background:#f0c860;color:var(--ink);padding:0 5px;font-size:13px;border-radius:8px}.who .bar{margin-top:5px}
 .compact #toast{bottom:auto;top:112px;white-space:nowrap}
-@media(orientation:portrait){.compact #al{top:110px;left:8px;transform:none}.compact #top{gap:6px;padding-left:9px}.compact #day{font-size:15px}.compact #loop{gap:5px;padding:0 7px}.compact #loop>span{width:33px}.compact #crew{bottom:78px}.compact #hint{left:50%;max-width:calc(100% - 16px)}.compact #hint .btn{padding:0 10px}.compact #sheet{bottom:136px;max-height:calc(100% - 200px)}.compact #menu{right:8px}.compact #toast{top:160px}}
+@media(orientation:portrait){.compact #town{top:62px;left:auto;right:8px;transform:none;height:44px}.compact #town button{padding:0 8px;font-size:13px}.compact #goal{max-width:calc(100% - 226px)}.compact #al{top:110px;left:8px;transform:none}.compact #top{gap:6px;padding-left:9px}.compact #day{font-size:15px}.compact #loop{gap:5px;padding:0 7px}.compact #loop>span{width:33px}.compact #crew{bottom:78px}.compact #hint{left:50%;max-width:calc(100% - 16px)}.compact #hint .btn{padding:0 10px}.compact #sheet{bottom:136px;max-height:calc(100% - 200px)}.compact #menu{right:8px}.compact #toast{top:160px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <canvas id="map" aria-label="地底基地地圖"></canvas>
 <div id="top" class="pan"><span id="day"></span><span id="clock"><i></i></span><span id="spd"></span><span id="res"></span><button id="loop" aria-label="四個循環"></button></div>
+<div id="town" class="pan" aria-label="小鎮"></div>
 <div id="crew"></div>
 <div id="right"><button id="goal" class="pan"></button><div id="al"></div><div id="sheet" class="pan" hidden></div></div>
 <div id="dock"><div id="hint" class="pan"></div><div id="menu" class="pan" hidden></div><div id="tool" class="pan"></div></div>
@@ -118,6 +119,7 @@ const Sim = (() => {
     d: { n: '污水管', tab: 1, cost: { dirt: 1 }, time: .25, line: 'p' },
     h: { n: '氫氣管', tab: 1, cost: { dirt: 1 }, time: .25, line: 'p' },
     tank: { n: '儲槽', z: [2,2], tab: 1, cost: { dirt: 15, copper: 4 }, time: 3, io: 'wdh', any: 1, f: '接上的每條水管、氣管都多存 60' },
+    port: { n: '對外接口', z: [2,2], tab: 1, cost: { copper: 10, dirt: 10 }, time: 4, io: 'ewdh', any: 1, f: '接上幹線，和另一座小鎮互送電、水、污水、氫' },
     crank: { n: '手搖發電機', z: [2,2], tab: 2, cost: { copper: 8 }, time: 3, io: 'e', e: 7, f: '人力 → 電，低電量時自動有人搖' },
     gen: { n: '燃煤發電機', z: [3,2], tab: 2, cost: { copper: 20 }, time: 4, io: 'e', e: 9, f: '煤 → 電＋二氧化碳＋熱' },
     hgen: { n: '氫發電機', z: [3,2], tab: 2, cost: { copper: 20 }, time: 4, io: 'eh', e: 6, f: '氫 → 電' },
@@ -143,6 +145,18 @@ const Sim = (() => {
     { t: '用培養槽或電解機做出可再生的氧', need: 1, v: s => s.ran.grow || s.ran.elec ? 1 : 0, r: { copper: 30 } },
     { t: '氧水糧電四環都達 80%，維持一天', need: KEEP, v: s => Math.floor(s.hold), r: {} }
   ];
+  /* 熱岩鎮：有地熱和礦，沒有冰。水要靠幹線 */
+  const HOTGOALS = [
+    { t: '挖開 12 格', need: 12, v: s => s.stat.dug, r: { copper: 25 } },
+    { t: '在地熱核心上蓋地熱發電機', need: 1, v: s => s.b.some(b => b.t === 'geo') ? 1 : 0, r: { algae: 30, copper: 10 } },
+    { t: '用地熱的電讓藻製氧機運轉', need: 1, v: s => s.ran.oxy ? 1 : 0, r: { copper: 20 } },
+    { t: '蓋對外接口，從幹線收到水', need: 10, v: s => Math.floor(s.got.w || 0), r: { copper: 20 } },
+    { t: '把多的電送到溫帶鎮', need: 30, v: s => Math.floor(s.sent.e || 0), r: { copper: 20 } },
+    { t: '接水種出第一批餐點', need: 1, v: s => s.stat.harvest, r: { food: 3, copper: 15 } },
+    { t: '用培養槽或電解機做出可再生的氧', need: 1, v: s => s.ran.grow || s.ran.elec ? 1 : 0, r: { copper: 30 } },
+    { t: '氧水糧電四環都達 80%，維持一天', need: KEEP, v: s => Math.floor(s.hold), r: {} }
+  ];
+  const goals = s => s.kind === 'hot' ? HOTGOALS : GOALS;
   const PX = 31, PY = 23, POD = PY * W + PX;
   const size = t => BLD[t].z || [1, 1];
   const foot = (t, i) => { const [w, h] = size(t), r = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) r.push(i + x - y * W); return r; };
@@ -151,7 +165,7 @@ const Sim = (() => {
 
   function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-  function create(seed = 7) {
+  function create(seed = 7, kind = 'mild') {
     const R = rng(seed), g = Array(N).fill(DIRT), T = Array(N), o = Array(N).fill(0), c = Array(N).fill(0);
     const blob = (m, cx, cy, r) => {
       for (let y = cy - r - 1; y <= cy + r + 1; y++) for (let x = cx - r - 1; x <= cx + r + 1; x++)
@@ -174,9 +188,14 @@ const Sim = (() => {
     for (let x = 22; x <= 43; x++) if (g[at(x, PY + 1)] === OPEN) g[at(x, PY + 1)] = DIRT;
     for (let x = 23; x <= 41; x++) g[at(x, 45)] = ROCK;
     for (const [x, y] of [[31, 44], [32, 44], [31, 43], [32, 43]]) { g[at(x, y)] = CORE; T[at(x, y)] = 90; }
+    if (kind === 'hot') {
+      for (let i = 0; i < N; i++) { if (zone[i] === 1) zone[i] = 3; if (g[i] === ICE) g[i] = R() < .5 ? COPPER : ROCK; if (g[i] !== OPEN && g[i] !== CORE) T[i] = Math.max(T[i], 26); }
+      blob(COPPER, 26, 28, 2); blob(COAL, 38, 13, 2);
+      for (const [x, y] of [[41, 24], [42, 24], [41, 25], [42, 25]]) { g[at(x, y)] = CORE; T[at(x, y)] = 90; }
+    }
     const s = {
-      v: 3, seed, t: 0, g, T, o, c, lad: Array(N).fill(0), L: { e: Array(N).fill(0), w: Array(N).fill(0), d: Array(N).fill(0), h: Array(N).fill(0) }, b: [], j: [], hold: 0, cult: 0, ran: {}, fl: { o: [0, 0], w: [0, 0], f: [0, 0], e: [0, 0] }, offer: null, nextOffer: 2, won: false, over: false, goal: 0, id: 1,
-      zone: [...zone], r: { dirt: 60, copper: 50, algae: 20, coal: 0, ice: 0, fert: 0, food: 10 }, stat: { dug: 0, harvest: 0, lost: 0 }, ev: [],
+      v: 3, kind, seed, t: 0, g, T, o, c, lad: Array(N).fill(0), L: { e: Array(N).fill(0), w: Array(N).fill(0), d: Array(N).fill(0), h: Array(N).fill(0) }, b: [], j: [], hold: 0, cult: 0, ran: {}, fl: { o: [0, 0], w: [0, 0], f: [0, 0], e: [0, 0] }, offer: null, nextOffer: 2, won: false, over: false, goal: 0, id: 1,
+      zone: [...zone], r: { dirt: 60, copper: 50, algae: 20, coal: 0, ice: 0, fert: 0, food: 10 }, gv: 0, away: false, kits: 2, got: {}, sent: {}, stat: { dug: 0, harvest: 0, lost: 0 }, ev: [],
       p: [newbie('阿岩', { dig: 2 }, 0, 27), newbie('小苔', { build: 2 }, 1, 35), newbie('南瓜', { run: 1, lung: 1 }, 2, 38)]
     };
     for (let x = 18; x <= 22; x++) for (let y = 21; y <= 23; y++) order(s, 'dig', y * W + x);
@@ -286,7 +305,7 @@ const Sim = (() => {
   function finish(s, j) {
     s.j = s.j.filter(q => q !== j); s.dirty = j.i;
     if (j.k === 'dig') {
-      const m = s.g[j.i]; s.g[j.i] = OPEN; s.stat.dug++; s.o[j.i] = s.c[j.i] = 0;
+      const m = s.g[j.i]; s.g[j.i] = OPEN; s.gv++; s.stat.dug++; s.o[j.i] = s.c[j.i] = 0;
       if (MAT[m].get) s.r[MAT[m].get[0]] += MAT[m].get[1];
       if (m === ICE) s.T[j.i] = 2;
       return;
@@ -297,7 +316,7 @@ const Sim = (() => {
     else if (j.t === 'tile') {
       const o = [1, -1, W, -W].map(d => j.i + d).filter(n => !solid(s, n));
       o.forEach(n => { s.o[n] += s.o[j.i] / o.length; s.c[n] += s.c[j.i] / o.length; });
-      s.g[j.i] = TILE; s.o[j.i] = s.c[j.i] = 0;
+      s.g[j.i] = TILE; s.gv++; s.o[j.i] = s.c[j.i] = 0;
     } else { net(s); flush(s); s.b.push({ t: j.t, i: j.i, on: true, run: false, g: 0, why: '' }); nets.delete(s); }
   }
 
@@ -358,7 +377,7 @@ const Sim = (() => {
       j.why = ''; const sc = d - (j.k === 'build' ? 5 : 0) + (j.p ? -3 : 0) + (p.role === 'any' || p.role === j.k ? 0 : 14); if (sc < bs) { bs = sc; best = [j, to]; }
     }
     if (best) { best[0].w = k; p.say = best[0].k === 'dig' ? '挖掘' : '建造'; return go({ k: 'job', job: best[0], t: 0 }, best[1], F); }
-    p.say = '閒晃'; p.wait = 1 + Math.random() * 2; const near = Q.filter(i => D[i] < 6 && s.o[i] > 400);
+    p.say = '閒晃'; p.wait = 1 + Math.random() * 2; const near = Q.filter(i => D[i] < 6 && s.o[i] > 400 && s.T[i] < 40);
     if (near.length) go({ k: 'idle' }, near[Math.random() * near.length | 0], F);
   }
 
@@ -371,8 +390,8 @@ const Sim = (() => {
     const hx = p.sk.heat * 6, hot = T > 40 + hx, cold = T < 2, hurt = (T > 52 + hx ? 1.2 + (T - 52 - hx) * .08 : 0) + (p.breath <= 0 ? 4 : 0) + (p.food <= 0 ? .8 : 0);
     p.hp = Math.max(0, Math.min(100, p.hp + (hurt ? -hurt : 1.5) * dt));
     p.mood = Math.max(0, Math.min(100, p.mood + (hot || cold || s.c[p.i] > 700 || p.breath < 60 || p.food < 15 ? -.9 : .12) * dt));
-    if (p.hp <= 0) { p.faint += dt; if (p.faint === dt) { say(s, p.n + '昏倒了，快讓那裡恢復安全', p.i); release(s, k); p.act = p.path = null; } if (p.faint > 40) { p.dead = true; s.stat.lost++; say(s, '失去了' + p.n, p.i); if (s.p.every(q => q.dead)) s.over = true; } p.say = '昏迷'; if (!hurt) p.hp = 1; return; }
-    if (p.faint) { if (p.hp < 25) { p.say = '恢復中'; return; } p.faint = 0; }
+    if (p.hp <= 0) { p.faint += dt; if (p.faint === dt) { say(s, p.n + '昏倒了，快讓那裡恢復安全', p.i); release(s, k); p.act = p.path = null; } if (s.away) p.faint = Math.min(p.faint, dt * 2); else if (p.faint > (p.lim || 40)) { p.dead = true; s.stat.lost++; say(s, '失去了' + p.n, p.i); if (s.p.every(q => q.dead)) s.over = true; } p.say = '昏迷'; if (!hurt) p.hp = 1; return; }
+    if (p.faint) { if (p.hp < 25) { p.say = '恢復中'; return; } p.faint = 0; p.lim = 0; }
     if (!stand(s, p.i) && !(p.act && p.act.k === 'escape')) { release(s, k); p.act = p.path = null; if (!solid(s, p.i + W)) p.i += W; p.fall = true; }
     const [tx, ty] = xy(p.i), dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy), v = (p.fall ? 9 : s.lad[p.i] ? 3 : 3.8) * (p.stam < 5 ? .6 : 1) * dt;
     if (d > .02) { if (Math.abs(dx) > .1) p.dir = Math.sign(dx); if (d <= v) { p.x = tx; p.y = ty; } else { p.x += dx / d * v; p.y += dy / d * v; return; } }
@@ -397,7 +416,7 @@ const Sim = (() => {
     else if (a.k === 'pick') { a.t -= dt * (1 + .25 * p.sk.run); p.work = true; learn(s, p, dt * 3); if (a.t <= 0) { const b = bAt(s, a.at); if (b && b.g >= 1) { b.g = 0; s.r.food += 3; s.stat.harvest++; } done(); } }
     else if (a.k === 'air') { if (p.breath > 92) done(); else if (s.o[p.i] < 220) { a.w = (a.w || 0) + dt; if (a.w > 1.5) done(); } }
     else if (a.k === 'heal') { if (p.hp > 85) done(); }
-    else if (a.k === 'escape') { a.t -= dt; p.work = true; if (a.t <= 0) { const n = a.to; for (const q of [n, n - W]) if (s.g[q] !== OPEN && MAT[s.g[q]].hard) { s.g[q] = OPEN; s.o[q] = s.c[q] = 0; s.stat.dug++; } if (n === p.i - W) s.lad[p.i] = 1; if (!stand(s, n)) s.lad[n] = 1; s.dirty = n; p.i = n; done(); } }
+    else if (a.k === 'escape') { a.t -= dt; p.work = true; if (a.t <= 0) { const n = a.to; for (const q of [n, n - W]) if (s.g[q] !== OPEN && MAT[s.g[q]].hard) { s.g[q] = OPEN; s.gv++; s.o[q] = s.c[q] = 0; s.stat.dug++; } if (n === p.i - W) s.lad[p.i] = 1; if (!stand(s, n)) s.lad[n] = 1; s.dirty = n; p.i = n; done(); } }
     else { p.wait -= dt; if (p.wait <= 0) done(); }
   }
   function learn(s, p, v) { p.xp += v; if (p.xp >= 25 + p.lv * 15) { p.xp = 0; p.lv++; p.pt++; say(s, p.n + '升到 ' + p.lv + ' 級，可以加點', p.i); } }
@@ -422,6 +441,7 @@ const Sim = (() => {
       const busy = k => s.p.some(p => p.act && p.act.k === k && p.act.at === i && p.i === i && !(p.path && p.path.length));
       const room = k => n[k].cap - n[k].q;
       if (b.t === 'tank' || b.t === 'bat') { b.run = b.t === 'bat' || miss.length < 3; b.why = b.run ? '' : '還沒接管線'; continue; }
+      if (b.t === 'port') { b.run = miss.length < 4 && !!s.linked; b.why = b.run ? '' : miss.length > 3 ? '還沒接管線' : '另一座小鎮還沒有接口'; continue; }
       if (b.t === 'bed') { b.run = busy('sleep'); continue; }
       if (b.t === 'toilet') { b.run = busy('toilet'); if (n.w.q < 3) { b.why = '缺水'; b.ok = false; } else if (room('d') < 6) { b.why = '污水滿了'; b.ok = false; } continue; }
       if (b.t === 'crank') { b.run = busy('crank'); b.why = b.run ? '' : '待命，電量低於 35% 才會搖'; continue; }
@@ -463,39 +483,56 @@ const Sim = (() => {
     }
   }
 
-  const dO = new Float32Array(N), dC = new Float32Array(N), dT = new Float32Array(N);
-  function gas(s) {
-    const { g, o, c } = s; dO.fill(0); dC.fill(0);
-    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
-      const i = y * W + x; if (g[i] !== OPEN) continue;
-      let n = i + 1;
-      if (g[n] === OPEN) { let f = .17 * (o[i] - o[n]); dO[i] -= f; dO[n] += f; f = .17 * (c[i] - c[n]); dC[i] -= f; dC[n] += f; }
-      n = i + W; // 二氧化碳較重往下沉，氧氣略往上浮
-      if (g[n] === OPEN) { let f = .17 * (o[i] * .98 - o[n] * 1.02); dO[i] -= f; dO[n] += f; f = .15 * (c[i] * 1.3 - c[n] * .7); dC[i] -= f; dC[n] += f; }
-    }
-    for (let i = 0; i < N; i++) { o[i] += dO[i]; c[i] += dC[i]; }
+  /* 只走訪挖開的格子；地形有變動才重建清單 */
+  const maps = new WeakMap(), dO = new Float32Array(N), dC = new Float32Array(N), dT = new Float32Array(N);
+  function shape(s) {
+    let m = maps.get(s); if (m && m.v === s.gv && m.g === s.g) return m;
+    const { g } = s, open = [], right = [], down = [], kx = new Float32Array(N), ky = new Float32Array(N), cap = new Float32Array(N);
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (g[i] !== OPEN) continue; open.push(i); right.push(g[i + 1] === OPEN ? 1 : 0); down.push(g[i + W] === OPEN ? 1 : 0); }
+    for (let i = 0; i < N; i++) { const a = MAT[g[i]]; cap[i] = g[i] === BED || g[i] === CORE ? 0 : 1 / a.cap; if (i % W < W - 1) kx[i] = Math.min(a.k, MAT[g[i + 1]].k); if (i + W < N) ky[i] = Math.min(a.k, MAT[g[i + W]].k); }
+    maps.set(s, m = { v: s.gv, g, open: Int32Array.from(open), right: Uint8Array.from(right), down: Uint8Array.from(down), kx, ky, cap }); return m;
   }
-  function heat(s) {
-    const { g, T } = s; dT.fill(0);
-    for (let i = 0; i < N - 1; i++) for (const d of [1, W]) {
-      const n = i + d; if (n >= N || (d === 1 && n % W === 0)) continue;
-      const f = Math.min(MAT[g[i]].k, MAT[g[n]].k) * (T[i] - T[n]); dT[i] -= f / MAT[g[i]].cap; dT[n] += f / MAT[g[n]].cap;
+  function gas(s) {
+    const { o, c } = s, { open, right, down } = shape(s), n = open.length;
+    for (let h = 0; h < n; h++) { const i = open[h]; dO[i] = dC[i] = 0; }
+    for (let h = 0; h < n; h++) {
+      const i = open[h], oi = o[i], ci = c[i];
+      if (right[h]) { const j = i + 1, f = .17 * (oi - o[j]), e = .17 * (ci - c[j]); dO[i] -= f; dO[j] += f; dC[i] -= e; dC[j] += e; }
+      if (down[h]) { const j = i + W, f = .17 * (oi * .98 - o[j] * 1.02), e = .15 * (ci * 1.3 - c[j] * .7); dO[i] -= f; dO[j] += f; dC[i] -= e; dC[j] += e; } // 二氧化碳較重往下沉，氧氣略往上浮
     }
-    for (let i = 0; i < N; i++) if (g[i] !== BED && g[i] !== CORE) T[i] += dT[i];
+    for (let h = 0; h < n; h++) { const i = open[h]; o[i] += dO[i]; c[i] += dC[i]; }
+  }
+  function heat(s, r = 1) {
+    const { T } = s, { kx, ky, cap } = shape(s); dT.fill(0);
+    for (let i = 0; i < N; i++) {
+      const t = T[i]; if (kx[i]) { const f = kx[i] * (t - T[i + 1]); dT[i] -= f; dT[i + 1] += f; } if (ky[i]) { const f = ky[i] * (t - T[i + W]); dT[i] -= f; dT[i + W] += f; }
+    }
+    for (let i = 0; i < N; i++) T[i] += dT[i] * cap[i] * r;
   }
 
+  const fade = (s, dt) => { const k = Math.exp(-dt / 60); for (const f in s.fl) { s.fl[f][0] *= k; s.fl[f][1] *= k; } };
   function step(s, dt = .1) {
     if (s.over) return;
-    s.t += dt; s.n = (s.n || 0) + 1;
-    const k = Math.exp(-dt / 60); for (const f in s.fl) { s.fl[f][0] *= k; s.fl[f][1] *= k; }
+    s.t += dt; s.n = (s.n || 0) + 1; fade(s, dt);
     machines(s, dt); gas(s); if (s.n % 10 === 0) offers(s); if (s.n % 5 === 0) heat(s);
+    after(s, dt);
+  }
+  /* 沒在看的小鎮：同一套規則，每次走 0.3 秒。換鎮時不必轉換資料，總量自然相同 */
+  const LEAP = .3;
+  function leap(s) {
+    if (s.over) return;
+    s.t += LEAP; s.n = (s.n || 0) + 3; s.lp = (s.lp || 0) + 1; fade(s, LEAP);
+    machines(s, LEAP); gas(s); gas(s); gas(s); if (s.lp % 4 === 0) offers(s); if (s.lp % 2 === 0) heat(s, 1.2);
+    after(s, LEAP);
+  }
+  function after(s, dt) {
     s.p.forEach((p, k) => person(s, p, k, dt));
     s.hold = Object.keys(s.fl).every(f => loop(s, f) >= .8) ? s.hold + dt : 0;
-    const G = GOALS[s.goal]; if (G && G.v(s) >= G.need) { for (const k in G.r) s.r[k] += G.r[k]; s.goal++; say(s, '完成：' + G.t, POD); if (s.goal === GOALS.length) s.won = true; }
+    const L = goals(s), G = L[s.goal]; if (G && G.v(s) >= G.need) { for (const k in G.r) s.r[k] += G.r[k]; s.goal++; say(s, '完成：' + G.t, POD); if (s.goal === L.length) s.won = true; }
   }
   function alerts(s) {
-    const a = [], add = (m, i, bad) => a.push({ m, i, bad });
-    for (const p of s.p) { if (p.dead) continue; if (p.faint) add(p.n + '昏迷中', p.i, 1); else if (p.breath < 50) add(p.n + '缺氧', p.i, 1); else if (s.T[p.i] > 48 + p.sk.heat * 6) add(p.n + '過熱', p.i, 1); }
+    const a = [], add = (m, i, bad, left) => a.push({ m, i, bad, left });
+    for (const p of s.p) { if (p.dead) continue; if (p.faint) add(p.n + '昏迷中', p.i, 1, (p.lim || 40) - p.faint); else if (p.breath < 50) add(p.n + '缺氧', p.i, 1); else if (s.T[p.i] > 48 + p.sk.heat * 6) add(p.n + '過熱', p.i, 1); }
     const b = t => s.b.find(q => q.t === t && q.on);
     const off = s.b.find(q => q.why === '沒電'); if (off) add('設備沒電', off.i, 1);
     const un = s.b.find(q => q.why.startsWith('還沒接')); if (un) add(BLD[un.t].n + un.why, un.i);
@@ -507,236 +544,257 @@ const Sim = (() => {
   }
   /* 存檔：執行中的工作以指令編號記住，載入後重新分派 */
   function save(s) { net(s); flush(s); const q = JSON.parse(JSON.stringify(s, (k, v) => k === 'act' || k === 'path' ? null : typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 100) / 100 : v)); q.j.forEach(j => j.w = -1); return q; }
-  const load = q => q && q.v === 3 && Array.isArray(q.g) && q.g.length === N ? save(q) : null;
-  return { W, H, N, DAY, OPEN, DIRT, ALGAE, COAL, COPPER, ICE, ROCK, BED, CORE, TILE, MAT, RES, BLD, LINE, TABS, SK, COLS, GOALS, KEEP, net, link, foot, size, free, PODC, total, loop, train, recruit, POD, xy, create, order, demolish, step, alerts, save, load, solid, stand, bAt, afford, flood };
+  const load = q => q && q.v === 3 && Array.isArray(q.g) && q.g.length === N ? save({ kind: 'mild', gv: 0, away: false, kits: 2, got: {}, sent: {}, ...q }) : null;
+
+  /* 離開：人最多到瀕死。回來：給 90 秒急救，切來切去不會重新計時 */
+  const RESCUE = 90;
+  const leave = s => { s.away = true; };
+  const arrive = s => { s.away = false; for (const p of s.p) if (!p.dead && (p.faint || p.hp < 40)) p.lim = RESCUE; };
+  function kit(s) { // 補給箱：氧氣灌進生命艙周圍，每人吃一餐
+    if (!s.kits) return false; s.kits--; const F = flood(s, POD), near = new Set(F.Q.filter(i => F.D[i] < 14)); for (const p of s.p) if (!p.dead) { near.add(p.i); near.add(p.i - W); }
+    for (const i of near) if (s.g[i] === OPEN) { s.o[i] = Math.max(s.o[i], 900); s.c[i] = Math.min(s.c[i], 60); }
+    for (const p of s.p) if (!p.dead) { p.food = Math.max(p.food, 60); p.breath = Math.max(p.breath, 60); if (p.faint) p.hp = Math.max(p.hp, 26); } return true;
+  }
+  /* 示範用：把排好的指令立刻完成，不花材料 */
+  function instant(s) { for (const j of [...s.j].sort((a, b) => (a.k === 'dig' ? 0 : 1) - (b.k === 'dig' ? 0 : 1))) { if (j.k === 'build') for (const [k, v] of Object.entries(BLD[j.t].cost)) s.r[k] += v; finish(s, j); } }
+  return { W, H, N, DAY, OPEN, DIRT, ALGAE, COAL, COPPER, ICE, ROCK, BED, CORE, TILE, MAT, RES, BLD, LINE, TABS, SK, COLS, GOALS, KEEP, net, link, foot, size, free, PODC, total, loop, train, recruit, POD, xy, goals, create, order, demolish, step, leap, LEAP, leave, arrive, kit, instant, RESCUE, flow, alerts, save, load, solid, stand, bAt, afford, flood };
+})();
+/* 世界：多座小鎮與幹線。只有正在看的小鎮用細步計算，其餘用同一套規則走大步 */
+const World = (() => {
+  const S = typeof Sim !== 'undefined' ? Sim : require('./sim.js');
+  const HOUR = 100, CAP = 24 * HOUR; // 離線時真實 1 小時算遊戲 1 天，最多結算 24 小時
+  /* cap 每秒上限；keep 送出方保留的比例 */
+  const TRUNK = { e: { cap: 6, keep: .5 }, w: { cap: .5, keep: .3 }, d: { cap: .5, keep: 0 }, h: { cap: .5, keep: 0 } };
+  const PLACE = [{ n: '溫帶鎮', kind: 'mild', d: '有冰、藻和銅，熱源很深' }, { n: '熱岩鎮', kind: 'hot', d: '地熱就在腳下，銅和煤多，沒有冰' }];
+  const make = (towns, cur = 0) => ({ v: 1, cur, n: 0, day: '', dir: { e: 0, w: 0, d: 0, h: 0 }, rate: { e: 0, w: 0, d: 0, h: 0 }, towns });
+  const create = seed => make([S.create(seed), null]);
+  const here = w => w.towns[w.cur];
+
+  const port = s => s && s.b.find(b => b.t === 'port' && b.on);
+  const linked = w => w.towns.every(port);
+  /* 幹線：取供給、上限、對方空位三者最小。這裡送出多少，那裡就收到多少 */
+  function trunk(w, dt) {
+    const ok = linked(w); for (const s of w.towns) if (s) s.linked = ok;
+    for (const k in TRUNK) {
+      let v = 0; const d = w.dir[k];
+      if (ok && d) {
+        const [a, b] = d > 0 ? w.towns : [w.towns[1], w.towns[0]], A = S.link(a, port(a), k), B = S.link(b, port(b), k), { cap, keep } = TRUNK[k];
+        if (A && B) v = Math.max(0, Math.min(cap * dt, A.q - A.cap * keep, B.cap * .95 - B.q));
+        if (v) { A.q -= v; B.q += v; a.sent[k] = (a.sent[k] || 0) + v; b.got[k] = (b.got[k] || 0) + v; if (k === 'e' || k === 'w') { S.flow(a, k, 0, v); S.flow(b, k, v, 0); } }
+      }
+      w.rate[k] += (v / dt - w.rate[k]) * Math.min(1, dt / 5);
+    }
+  }
+  function step(w) {
+    S.step(here(w)); if (++w.n % 3) return;
+    w.towns.forEach((s, i) => { if (s && i !== w.cur) S.leap(s); }); trunk(w, S.LEAP);
+  }
+  function go(w, i, seed) {
+    if (i === w.cur) return; S.leave(here(w)); w.cur = i;
+    if (!w.towns[i]) w.towns[i] = S.create(seed ?? here0(w).seed + 1, PLACE[i].kind); S.arrive(here(w));
+  }
+  const here0 = w => w.towns[0];
+  const stock = s => ({ o: s.g.reduce((a, g, i) => g ? a : a + s.o[i], 0), w: S.total(s, 'w'), e: S.total(s, 'e'), food: s.r.food, algae: s.r.algae, ice: s.r.ice, copper: s.r.copper });
+  /* 離線結算。回傳每座小鎮前後的存量，給交班報告用 */
+  function away(w, sec) {
+    const T = Math.min(CAP, sec); if (T < 1) return null; const old = w.towns.map(s => s && { ...stock(s), harvest: s.stat.harvest });
+    for (const s of w.towns) if (s) S.leave(s);
+    for (let t = 0; t < T; t += S.LEAP) { for (const s of w.towns) if (s) S.leap(s); trunk(w, S.LEAP); }
+    S.arrive(here(w)); return { sec: T, towns: w.towns.map((s, i) => s && { a: old[i], b: { ...stock(s), harvest: s.stat.harvest }, weak: s.p.filter(p => !p.dead && (p.faint || p.hp < 40)).map(p => p.n) }) };
+  }
+  /* 每天第一次上線，每座小鎮補一個補給箱，最多留三個 */
+  function daily(w, day) { if (w.day === day) return false; const first = !w.day; w.day = day; if (first) return false; for (const s of w.towns) if (s) s.kits = Math.min(3, s.kits + 1); return true; }
+  const save = w => ({ ...w, towns: w.towns.map(s => s && S.save(s)) });
+  const load = q => { if (!q || q.v !== 1 || !Array.isArray(q.towns)) return null; const t = q.towns.map(s => s && S.load(s)); return t[0] ? { ...make(t, t[q.cur] ? q.cur : 0), n: q.n || 0, day: q.day || '', dir: { ...make([]).dir, ...q.dir } } : null; };
+
+  /* 示範世界：兩座已經蓋好、用幹線互相供應的小鎮 */
+  function demo() {
+    const w = make([S.create(7), S.create(8, 'hot')]), [A, B] = w.towns, i = (x, y) => y * S.W + x;
+    const O = (s, t, x, y) => S.order(s, 'build', i(x, y), t), H = (s, t, a, b, y) => { for (let x = a; x <= b; x++) O(s, t, x, y); }, V = (s, t, x, a, b) => { for (let y = a; y <= b; y++) O(s, t, x, y); }, dig = (s, a, b, c, d) => { for (let y = b; y <= d; y++) for (let x = a; x <= c; x++) if (s.g[i(x, y)]) S.order(s, 'dig', i(x, y)); };
+    for (const s of [A, B]) {
+      dig(s, 15, 28, 33, 30); S.instant(s); dig(s, 18, 21, 22, 23); V(s, 'ladder', 34, 24, 30); S.instant(s);
+      O(s, 'oxy', 27, 23); O(s, 'crank', 25, 23); O(s, 'bed', 35, 23); O(s, 'bed', 37, 23); O(s, 'pure', 18, 23); O(s, 'toilet', 21, 23); O(s, 'farm', 19, 30); O(s, 'farm', 17, 30); O(s, 'farm', 21, 30); O(s, 'grow', 25, 30); O(s, 'grow', 27, 30); O(s, 'oxy', 29, 30); O(s, 'farm', 15, 30); O(s, 'cool', 23, 30); O(s, 'cool', 29, 23);
+      H(s, 'e', 18, 41, 21); V(s, 'e', 24, 22, 30); H(s, 'e', 22, 30, 30); H(s, 'w', 23, 24, 21); V(s, 'w', 23, 22, 30); H(s, 'w', 15, 28, 30); H(s, 'w', 17, 22, 22); H(s, 'w', 24, 30, 22); H(s, 'd', 18, 30, 23); V(s, 'd', 22, 24, 30); H(s, 'd', 22, 24, 30);
+      for (let k = 0; k < 3; k++) { s.offer = [{ n: s === A ? ['阿土', '小滿', '豆花'][k] : ['石榴', '栗子', '麻糬'][k], sk: { run: 1, build: 1 } }]; S.recruit(s, 0); }
+      if (s === B) ['火生', '煤球', '阿熔'].forEach((n, k) => s.p[k].n = n); s.goal = 7; s.nextOffer = 99; s.r.food = 16; s.r.fert = 6; s.r.copper = 90; s.r.dirt = 260; s.r.algae = 150; s.r.coal = 20;
+    }
+    O(A, 'melt', 23, 23); O(A, 'port', 41, 23); H(A, 'w', 24, 41, 21); A.r.ice = 260; O(A, 'tank', 39, 23);
+    O(B, 'port', 23, 23); O(B, 'geo', 40, 23); O(B, 'bat', 39, 23);
+    S.instant(A); S.instant(B); w.dir.w = 1; w.dir.e = -1; w.day = ''; for (const s of w.towns) { s.ran.grow = s.ran.pure = s.ran.oxy = 1; s.stat.harvest = 4; }
+    for (let t = 0; t < 400; t += S.LEAP) { for (const s of w.towns) S.leap(s); trunk(w, S.LEAP); }
+    for (const n of S.net(B).w.list) n.q *= .25;
+    for (const s of w.towns) { s.ev = []; s.offer = null; s.nextOffer = s.t + 200; s.goal = S.goals(s).length; s.won = true; s.r.food = 11; s.b.filter(b => b.t === 'farm').forEach((b, k) => b.g = .35 + k * .18); } return w;
+  }
+  return { HOUR, CAP, TRUNK, PLACE, create, make, here, port, linked, trunk, step, go, stock, away, daily, save, load, demo };
 })();
 
 </script>
 <script>
-/* 風格：同一套圖形，換上色規則、材質畫法、光線與介面色。規則和存檔不受影響 */
-const Look = (() => {
-  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), lum = c => (c[0] * .3 + c[1] * .59 + c[2] * .11) / 255, sat = c => { const m = Math.max(...c); return m ? (m - Math.min(...c)) / m : 0; }, gray = (c, k) => { const l = lum(c) * 255; return c.map(v => l + (v - l) * k); };
-  const FACES = new Set(['201,154,120', '168,117,83', '217,180,150', '138,91,65', '197,143,106', '220,183,156']), skin1 = c => FACES.has(c.join()); // 膚色統一處理，免得有人發亮有人不亮
-  /* map(顏色, 用途, 是否墨線, 是否描邊)：用途 m 設備與人物、g 地層、w 岩壁、o 指令與選取框 */
-  const ALL = {
-    ink: { n: '墨線手繪', d: '粗墨線、低彩度，現在的樣子' },
-    paint: { n: '厚塗寫實', d: '沒有輪廓線，金屬有體積，燈光照亮洞穴',
-      vol: true, soft: true, dabs: 2, rimInk: .5, noHatch: true, wall: [[70, 66, 58], [56, 74, 86], [62, 72, 48], [92, 52, 40]], dark: [4, 6, 12, 1.12], lights: .55, grain: .5,
-      map: (c, r, ink) => ink ? [12, 12, 15, r === 'm' ? .62 : .5] : r === 'g' ? gray(c, 1.15).map(v => v * .95) : r === 'm' ? gray(c, 1.12).map(v => v * 1.08) : c,
-      pipe: { e: '#a58a3e', w: '#5f94a3', d: '#80603a', h: '#96606f' } },
-    noir: { n: '剪影光影', d: '地層與設備化成黑影，只有燈、液體和管線發亮',
-      soft: true, dabs: 0, noHatch: true, rimInk: 0, back: true, wall: [[150, 158, 132], [112, 164, 182], [132, 164, 98], [206, 104, 62]], dark: [5, 12, 17, 1.12], lights: .5, grain: .6,
-      map: (c, r, ink) => ink ? [4, 7, 9] : skin1(c) ? mix([10, 14, 16], c, .62) : r === 'g' ? lum(c) > .56 && sat(c) > .3 ? c.map(v => v * .8) : mix([6, 10, 12], c, c[1] > c[0] * 1.08 && c[1] > c[2] * 1.2 ? .5 : lum(c) > .42 ? .36 : .13) : r === 'm' ? sat(c) > .36 && lum(c) > .4 ? gray(c, 1.35).map(v => v * 1.12) : mix([8, 13, 16], [120, 146, 150], lum(c) ** 2 * .75) : c,
-      pipe: { e: '#f0c24e', w: '#6fd0e8', d: '#c88a4a', h: '#ee90b4' }, pipeInk: '#0a1012' },
-    blue: { n: '工程藍圖', d: '整座基地是一張剖面圖，管線最清楚',
-      sym: true, dabs: 0, grid: ['#9fd0ec1c', '#9fd0ec40'], wall: [[11, 34, 60], [11, 34, 60], [11, 34, 60], [11, 34, 60]], dark: null, lights: 0, grain: .35,
-      map: (c, r, ink) => ink ? r === 'o' ? [8, 26, 46] : [184, 217, 234] : skin1(c) ? [70, 118, 152] : r === 'g' ? mix([20, 55, 88], [70, 120, 156], lum(c) * .35) : r === 'm' ? sat(c) > .5 && lum(c) > .5 ? c : mix([12, 38, 66], [92, 146, 182], lum(c) ** 1.2) : c,
-      pipe: { e: '#f2c94c', w: '#58c7ee', d: '#d29457', h: '#f08fb5' }, pipeInk: '#0b223c' },
-    print: { n: '古籍版畫', d: '泛黃紙張上的地質剖面圖，用線條密度分地層',
-      sym: true, light: true, dabs: 0, wall: [[229, 215, 183], [219, 214, 193], [220, 214, 178], [233, 204, 170]], dark: null, lights: 0, grain: 1,
-      map: (c, r, ink, st) => ink ? [46, 33, 25] : r === 'g' ? mix([204, 184, 144], c, .3) : r === 'm' ? mix(gray(c, 1.15), [238, 222, 186], .4) : r === 'o' && st && lum(c) > .68 && sat(c) < .35 && c[2] !== 214 ? [64, 38, 26] : c,
-      pipe: { e: '#c08a1c', w: '#3f7f9c', d: '#7a4f2a', h: '#b0567a' }, pipeInk: '#2e2119' },
-    pixel: { n: '像素', d: '低解析度點陣與有限色盤，像經典沙盒遊戲',
-      px: 23, dabs: 1, noHatch: true, dark: [10, 8, 26, .95], lights: .3, grain: 0, wall: [[66, 58, 66], [54, 72, 98], [58, 70, 54], [92, 48, 54]],
-      map: (c, r) => r === 'o' ? c : gray(c, 1.5).map(v => v * 1.12), pipe: { e: '#d9a83a', w: '#58a8c8', d: '#94683c', h: '#c0688c' },
-      pal: '0d0b14 1a1622 2a2233 3b2f3f 54414a 6e5552 8a6e5e a88d72 c8b08c e6d6b0 fbf3d8 2b1c18 4a2c20 6b3f2a 8c5636 b07444 d09a5c 1d2a1e 2f4428 466331 6a8a3c 98b050 1a2838 27425a 3b6480 5890a8 86bcc8 c0e0e0 5a1e24 8a2c2c b84832 dc7838 f0ae48 f8dc80 5c3450 8a4a6c c07898 4c5058 6c7278 949a98' }
-  };
-  let id = 'ink', cur = ALL.ink, role = null, cache = new Map();
-  const T = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  function parse(v) { T.fillStyle = '#000'; T.fillStyle = v; const q = T.fillStyle; if (q[0] === '#') return [parseInt(q.slice(1, 3), 16), parseInt(q.slice(3, 5), 16), parseInt(q.slice(5, 7), 16), 1]; return q.match(/[\d.]+/g).map(Number); }
-  function tint(v, r, st) {
-    if (!cur.map || typeof v !== 'string') return v; const k = r + st + v; let o = cache.get(k); if (o) return o;
-    const c = parse(v), rgb = c.slice(0, 3), q = cur.map(rgb, r, rgb[0] === 21 && rgb[1] === 17 && rgb[2] === 14, st); o = `rgba(${q.slice(0, 3).map(n => Math.max(0, Math.min(255, Math.round(n))))},${c[3] * (q[3] ?? 1)})`; if (cache.size > 6000) cache.clear(); cache.set(k, o); return o;
-  }
-  const P = CanvasRenderingContext2D.prototype, F = Object.getOwnPropertyDescriptor(P, 'fillStyle'), S = Object.getOwnPropertyDescriptor(P, 'strokeStyle');
-  /* 掛在畫布上，之後畫的顏色都會先經過目前風格 */
-  const skin = (c, r) => { for (const [n, D, st] of [['fillStyle', F, 0], ['strokeStyle', S, 1]]) Object.defineProperty(c, n, { configurable: true, get() { return D.get.call(c); }, set(v) { D.set.call(c, tint(v, role || r, st)); } }); return c; };
-  const as = (r, f) => (...a) => { const o = role; role = r; try { return f(...a); } finally { role = o; } };
-
-  /* 像素風格：色盤查表加規則網點 */
-  let lut; const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v - 7.5) * .6);
-  function quant(c, w, h) {
-    if (!lut) { const p = ALL.pixel.pal.split(' ').map(v => [0, 2, 4].map(i => parseInt(v.slice(i, i + 2), 16))); lut = new Uint32Array(32768); for (let i = 0; i < 32768; i++) { const r = (i >> 10) * 8.2, g = (i >> 5 & 31) * 8.2, b = (i & 31) * 8.2; let m = 1e9, k; for (const q of p) { const d = (q[0] - r) ** 2 * .9 + (q[1] - g) ** 2 * 1.4 + (q[2] - b) ** 2 * .7; if (d < m) { m = d; k = q; } } lut[i] = 255 << 24 | k[2] << 16 | k[1] << 8 | k[0]; } }
-    const im = c.getImageData(0, 0, w, h), a = im.data, o = new Uint32Array(a.buffer), q = v => v < 0 ? 0 : v > 255 ? 31 : v >> 3;
-    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) { const n = BAY[(y & 3) << 2 | x & 3], k = i << 2; o[i] = lut[q(a[k] + n) << 10 | q(a[k + 1] + n) << 5 | q(a[k + 2] + n)]; }
-    c.putImageData(im, 0, 0);
-  }
-  return { ALL, skin, as, quant, get id() { return id; }, get cur() { return cur; }, set(v) { id = ALL[v] ? v : 'ink'; cur = ALL[id]; cache.clear(); document.documentElement.dataset.look = id; } };
-})();
-/* 美術：墨線、低彩度、手繪筆觸。所有圖形都是程式畫的，單位為一格 */
-const INK = '#15110e', TAU = Math.PI * 2;
+/* 美術：手繪卡通。粗墨線、柔和色塊、大頭小人。圖形都用程式畫，先畫成貼圖再重複使用 */
+const INK = '#1f1814', TAU = Math.PI * 2;
 const rnd = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
-/* 厚塗風格的體積：上亮下暗，左側一道反光 */
-const shade = (c, x, y, w, h) => { let g = c.createLinearGradient(x, y, x, y + h); g.addColorStop(0, 'rgba(255,244,214,.3)'); g.addColorStop(.25, 'rgba(255,244,214,.04)'); g.addColorStop(1, 'rgba(6,6,14,.5)'); c.fillStyle = g; c.fill(); g = c.createLinearGradient(x, y, x + w, y); g.addColorStop(0, 'rgba(6,6,14,.3)'); g.addColorStop(.22, 'rgba(255,250,232,.17)'); g.addColorStop(.5, 'rgba(6,6,14,0)'); g.addColorStop(1, 'rgba(6,6,14,.42)'); c.fillStyle = g; c.fill(); };
-const Pen = {
-  box(c, x, y, w, h, f, r = .05, lw = .055) { c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = f; c.fill(); if (Look.cur.vol) { shade(c, x, y, w, h); if (lw) { c.strokeStyle = INK; c.lineWidth = lw * .5; c.stroke(); } return; } c.save(); c.clip(); c.fillStyle = '#0000003a'; c.fillRect(x + w * .74, y, w * .26, h); c.fillRect(x, y + h - Math.min(.12, h * .2), w, .12); c.fillStyle = '#ffffff1f'; c.fillRect(x, y, w, Math.min(.07, h * .18)); c.fillRect(x, y, .05, h); c.restore(); if (lw) { c.strokeStyle = INK; c.lineWidth = lw; c.lineJoin = 'round'; c.stroke(); } },
-  line(c, w, f, ...p) { c.strokeStyle = f; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); p.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.stroke(); },
-  limb(c, w, f, ...p) { Pen.line(c, w + .075, INK, ...p); Pen.line(c, w, f, ...p); },
-  dot(c, x, y, r, f, lw = 0) { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); if (lw) { c.strokeStyle = INK; c.lineWidth = lw; c.stroke(); } },
-  shape(c, f, lw, ...p) { c.beginPath(); p.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.closePath(); c.fillStyle = f; c.fill(); if (lw) { c.strokeStyle = INK; c.lineWidth = lw; c.lineJoin = 'round'; c.stroke(); } },
-  hatch(c, x, y, w, h, n, a = .4) { if (Look.cur.noHatch) return; c.strokeStyle = `rgba(21,17,14,${a})`; c.lineWidth = .028; c.beginPath(); for (let k = 0; k < n; k++) { const u = x + (k + .5) * w / n; c.moveTo(u + h * .25, y); c.lineTo(u - h * .25, y + h * (.6 + .4 * rnd(k, x * 9))); } c.stroke(); },
-  rivets(c, ...p) { for (const [x, y] of p) { Pen.dot(c, x, y, .032, INK); Pen.dot(c, x - .008, y - .01, .015, '#cfc6ae'); } },
-  gauge(c, x, y, r, v) { Pen.dot(c, x, y, r, '#d8cfb8', .04); const a = Math.PI * (.85 + 1.3 * v); Pen.line(c, .03, '#9c3a24', [x, y], [x + Math.cos(a) * r * .7, y + Math.sin(a) * r * .7]); },
-  lamp(c, x, y, on, col = '#e8b04a') { if (on) Pen.dot(c, x, y, .11, col + '44'); Pen.dot(c, x, y, .05, on ? col : '#4a3f35', .025); }
-};
-const { box, line, limb, dot, shape, hatch, rivets, gauge, lamp } = Pen;
-const METAL = '#74746a', DARKM = '#4b4e4a', RUST = '#80503a', BRASS = '#9a7f4a', GLASS = '#5d7f78', PALE = '#a9a48f';
-const flames = (c, x, y, w, t) => { for (let k = 0; k < 4; k++) { const u = x + (k + .5) * w / 4, h = .13 + .07 * Math.sin(t * 9 + k * 2); shape(c, k % 2 ? '#d9772f' : '#e8b04a', 0, [u - w / 7, y], [u, y - h], [u + w / 7, y]); } };
-/* 原點在設備左上角，b 是設備狀態，t 是時間，q 是存量比例 */
-const ART = {
-  ladder(c) { for (const x of [.24, .76]) line(c, .15, INK, [x, 0], [x, 1]); for (const y of [.17, .5, .83]) { line(c, .15, INK, [.2, y], [.8, y + .02]); line(c, .08, '#8c6d48', [.2, y], [.8, y + .02]); } for (const x of [.24, .76]) line(c, .08, '#7a5c3c', [x, 0], [x, 1]); },
-  tile(c) { box(c, 0, 0, 1, 1, '#77756a', .02, .06); line(c, .04, '#15110e88', [.12, .16], [.88, .84]); line(c, .04, '#15110e88', [.88, .16], [.12, .84]); box(c, 0, 0, 1, .2, '#8f8b7c', .02, .05); rivets(c, [.12, .1], [.88, .1], [.12, .88], [.88, .88]); },
-  bed(c) { box(c, .06, .75, .11, 1.22, DARKM); box(c, 1.83, 1.05, .11, .92, DARKM); box(c, .1, 1.5, 1.8, .16, RUST); hatch(c, .2, 1.52, 1.6, .12, 14); box(c, .16, 1.28, 1.7, .23, '#a59d86', .08); box(c, .72, 1.2, 1.14, .3, '#5c6a5a', .07); hatch(c, .85, 1.22, .9, .26, 7, .3); box(c, .2, 1.1, .46, .22, '#c9c1aa', .09); line(c, .05, INK, [.12, .75], [.12, .45], [.42, .38]); shape(c, '#8c6d48', .045, [.32, .5], [.42, .3], [.58, .46]); },
-  toilet(c) { line(c, .16, INK, [.76, 0], [.76, 1.2]); line(c, .08, METAL, [.76, 0], [.76, 1.2]); box(c, .42, .28, .5, .42, '#b8b29c', .05); line(c, .04, INK, [.5, .7], [.44, 1.02]); dot(c, .44, 1.05, .04, '#9c3a24', .02); shape(c, '#c4bda6', .055, [.12, 1.35], [.8, 1.35], [.72, 1.62], [.62, 1.72], [.66, 1.97], [.26, 1.97], [.3, 1.72], [.18, 1.6]); box(c, .08, 1.26, .74, .11, '#7a5c3c', .05); hatch(c, .3, 1.74, .3, .2, 4); },
-  tank(c, b, t, q = .4) { for (const x of [.3, 1.55]) box(c, x, 1.75, .16, .24, DARKM); box(c, .14, .12, 1.72, 1.7, '#69706a', .32); for (const y of [.5, 1.36]) { box(c, .1, y, 1.8, .12, RUST, .03); rivets(c, [.3, y + .06], [.7, y + .06], [1.3, y + .06], [1.7, y + .06]); } hatch(c, 1.3, .7, .4, .55, 6); box(c, .5, .66, .34, .66, '#1c2624', .1); c.fillStyle = '#5f97a3'; c.fillRect(.55, 1.28 - .56 * q, .24, .56 * q); line(c, .03, '#ffffff66', [.58, .74], [.58, 1.24]); gauge(c, 1.25, .95, .15, q); },
-  crank(c, b, t) { const r = b && b.run, a = r ? t * 5 : .5; box(c, .1, 1.62, 1.8, .34, RUST); hatch(c, .2, 1.66, 1.5, .24, 12); shape(c, DARKM, .05, [1.05, 1.62], [1.3, .95], [1.55, 1.62]); dot(c, 1.3, .98, .56, INK); dot(c, 1.3, .98, .5, '#6d6455'); dot(c, 1.3, .98, .38, '#231d18'); for (let k = 0; k < 5; k++) line(c, .08, '#8a7f69', [1.3, .98], [1.3 + Math.cos(a + k * TAU / 5) * .42, .98 + Math.sin(a + k * TAU / 5) * .42]); dot(c, 1.3, .98, .1, BRASS, .04); box(c, .16, 1.05, .52, .58, METAL); lamp(c, .3, 1.2, r); gauge(c, .5, 1.3, .1, r ? .8 : .1); limb(c, .06, '#8a7f69', [1.3, .98], [1.3 + Math.cos(a) * .3, .98 + Math.sin(a) * .3]); },
-  gen(c, b, t) { const r = b && b.run; box(c, 2.2, -.1, .32, 1.1, DARKM); box(c, 2.13, -.16, .46, .14, RUST); box(c, .12, .72, 2.1, 1.25, '#5b524a', .16); box(c, 1.95, .95, .92, 1.02, METAL); for (const y of [.86, 1.72]) rivets(c, [.3, y], [.7, y], [1.1, y], [1.5, y], [1.8, y]); hatch(c, 1.3, .8, .55, 1.05, 7); box(c, .34, 1.06, .8, .6, '#1b1512', .08); if (r) { c.fillStyle = '#7a2d16'; c.fillRect(.39, 1.38, .7, .23); flames(c, .4, 1.6, .68, t); } for (const x of [.5, .74, .98]) line(c, .045, INK, [x, 1.1], [x, 1.62]); gauge(c, 1.52, 1.12, .16, r ? .7 : .1); const p = r ? Math.sin(t * 6) * .12 : 0; box(c, 2.12, 1.2 + p, .55, .2, BRASS); if (r) for (let k = 0; k < 3; k++) { const v = (t * .45 + k / 3) % 1; dot(c, 2.36 + Math.sin(v * 5 + k) * .1, -.25 - v * .9, .12 + v * .18, `rgba(40,36,34,${.5 * (1 - v)})`); } },
-  hgen(c, b, t) { const r = b && b.run; box(c, .15, 1.6, 2.7, .37, DARKM); hatch(c, .3, 1.64, 2.3, .26, 16); box(c, .3, .65, 1.75, .98, '#7c6a70', .42); for (const x of [.72, 1.12, 1.52]) line(c, .05, INK, [x, .68], [x, 1.6]); box(c, 1.95, .85, .78, .78, METAL); dot(c, 2.33, 1.22, .27, '#1c1816', .05); for (let k = 0; k < 6; k++) { const a = (r ? t * 8 : 0) + k * TAU / 6; line(c, .05, PALE, [2.33, 1.22], [2.33 + Math.cos(a) * .22, 1.22 + Math.sin(a) * .22]); } limb(c, .1, '#96606f', [.5, .66], [.5, .3], [1.3, .3], [1.3, .66]); lamp(c, 2.1, 1.0, r, '#d58aa0'); gauge(c, .92, 1.12, .14, r ? .6 : .1); },
-  geo(c, b, t) { const r = b && b.run; for (const [x, k] of [[.55, 0], [2.4, 1]]) { line(c, .3, INK, [x, 3], [x, 1.4]); line(c, .2, RUST, [x, 3], [x, 1.4]); } box(c, .2, 1.7, 2.6, 1.27, '#6a5148', .1); box(c, .45, .5, 2.1, 1.25, METAL, .5); hatch(c, 1.7, .7, .6, .95, 7); dot(c, 1.5, 1.1, .42, '#1c1512', .06); for (let k = 0; k < 8; k++) { const a = (r ? t * 5 : 0) + k * TAU / 8; line(c, .06, BRASS, [1.5, 1.1], [1.5 + Math.cos(a) * .36, 1.1 + Math.sin(a) * .36]); } box(c, .55, 2, 1.9, .62, '#1b1512', .06); if (r) flames(c, .6, 2.58, 1.8, t); for (let x = .8; x < 2.4; x += .3) line(c, .05, INK, [x, 2.02], [x, 2.6]); rivets(c, [.35, 1.85], [2.65, 1.85], [.35, 2.8], [2.65, 2.8]); },
-  bat(c, b, t, q = .6) { box(c, .1, 1.76, .8, .22, RUST); box(c, .14, .4, .72, 1.38, DARKM, .06); for (let k = 0; k < 4; k++) { const y = 1.42 - k * .31; box(c, .22, y, .56, .24, q > k / 4 + .02 ? '#b8924a' : '#2a2622', .04, .035); } line(c, .06, INK, [.32, .4], [.32, .18]); line(c, .06, INK, [.68, .4], [.68, .18]); dot(c, .32, .18, .07, '#9c3a24', .03); dot(c, .68, .18, .07, '#3f5358', .03); },
-  oxy(c, b, t) { const r = b && b.run; box(c, .1, 1.7, 1.8, .27, DARKM); box(c, .14, .62, .8, 1.1, GLASS, .1); c.fillStyle = '#3f5a33cc'; c.fillRect(.2, 1.02, .68, .64); for (let k = 0; k < 4; k++) line(c, .05, '#7d9450', [.28 + k * .17, 1.64], [.3 + k * .16 + (r ? Math.sin(t * 2 + k) * .04 : 0), 1.12 + (k % 2) * .12]); if (r) for (let k = 0; k < 4; k++) { const v = (t * .7 + k / 4) % 1; dot(c, .3 + k * .15, 1.6 - v * .75, .025, '#d8e6dc99'); } line(c, .03, '#ffffff55', [.24, .72], [.24, 1.55]); box(c, .1, .5, .88, .16, RUST); box(c, .98, .78, .88, .94, METAL); dot(c, 1.4, 1.26, .31, '#1c1816', .05); for (let k = 0; k < 4; k++) { const a = (r ? t * 9 : .4) + k * TAU / 4; line(c, .09, '#a9a48f', [1.4, 1.26], [1.4 + Math.cos(a) * .24, 1.26 + Math.sin(a) * .24]); } for (const y of [1.08, 1.26, 1.44]) line(c, .025, INK, [1.1, y], [1.7, y]); limb(c, .1, BRASS, [.55, .5], [.55, .28], [1.4, .28], [1.4, .78]); lamp(c, 1.72, .92, r, '#8fc29a'); },
-  elec(c, b, t) { const r = b && b.run; box(c, .1, 2.45, 1.8, .52, DARKM); hatch(c, .2, 2.5, 1.5, .36, 11); for (const [x, col] of [[.2, '#6d99a5'], [1.08, '#8a6f7c']]) { box(c, x, .72, .72, 1.75, '#39504f', .2); c.fillStyle = col + 'bb'; c.fillRect(x + .06, 1.1, .6, 1.3); line(c, .09, INK, [x + .36, .72], [x + .36, 2.2]); line(c, .045, BRASS, [x + .36, .72], [x + .36, 2.2]); if (r) for (let k = 0; k < 5; k++) { const v = (t * .8 + k * .21 + x) % 1; dot(c, x + .16 + (k * .23 % .42), 2.35 - v * 1.2, .035, '#e8ece0aa'); } line(c, .03, '#ffffff4d', [x + .1, .9], [x + .1, 2.3]); box(c, x - .05, .62, .82, .16, RUST); } limb(c, .1, '#7f9ca0', [.55, .62], [.55, .22], [.2, .22]); limb(c, .1, '#96606f', [1.44, .62], [1.44, .22], [1.85, .22]); lamp(c, 1, 2.62, r, '#8ab8c4'); gauge(c, 1.55, 2.7, .13, r ? .75 : .1); },
-  grow(c, b, t) { const r = b && b.run; box(c, .08, 1.68, 1.84, .29, RUST); box(c, .14, .5, 1.72, 1.2, '#2c3f38', .12); c.fillStyle = '#4d6b45aa'; c.fillRect(.2, .74, 1.6, .9); for (let k = 0; k < 8; k++) { const x = .32 + k * .19, w = Math.sin(t * 1.3 + k * 1.7) * (r ? .06 : .02), h = .45 + rnd(k, 3) * .35; line(c, .1, '#1d2a1c', [x, 1.64], [x + w, 1.64 - h * .6], [x - w, 1.64 - h]); line(c, .055, k % 3 ? '#6f8a48' : '#94a357', [x, 1.64], [x + w, 1.64 - h * .6], [x - w, 1.64 - h]); } line(c, .035, '#ffffff44', [.25, .62], [.25, 1.55]); line(c, .02, '#ffffff33', [.36, .62], [.36, 1.2]); box(c, .08, .32, 1.84, .22, METAL); for (const x of [.5, 1, 1.5]) lamp(c, x, .5, r, '#e6d79a'); },
-  farm(c, b, t) { const g = b ? b.g : 1; box(c, .08, 1.55, 1.84, .42, '#6b4c33', .04); line(c, .03, '#15110e99', [.12, 1.76], [1.88, 1.76]); rivets(c, [.2, 1.65], [1.8, 1.65], [.2, 1.87], [1.8, 1.87]); shape(c, '#3b2b20', .04, [.14, 1.56], [.4, 1.47], [1, 1.5], [1.6, 1.46], [1.86, 1.56]); for (let k = 0; k < 4; k++) { const x = .34 + k * .44, h = .12 + g * (.75 + rnd(k, 1) * .25), s = Math.sin(t + k) * .025; line(c, .085, INK, [x, 1.5], [x + s, 1.5 - h]); line(c, .04, '#71804a', [x, 1.5], [x + s, 1.5 - h]); if (g > .2) for (const [u, d] of [[.35, -1], [.55, 1], [.78, -1]]) { const y = 1.5 - h * u; shape(c, '#66793f', .025, [x, y], [x + d * .1, y - .12 * g - .02], [x + d * .24 * g, y - .03]); } if (g >= 1) { dot(c, x + s, 1.46 - h, .12, '#b0603a', .035); dot(c, x + s - .03, 1.43 - h, .03, '#e0a878'); } } },
-  melt(c, b, t) { const r = b && b.run; shape(c, '#6f7269', .055, [.15, .35], [1.85, .35], [1.4, 1.05], [.6, 1.05]); shape(c, '#a3bcbf', .045, [.4, .38], [.6, .02], [.95, .18], [1.05, .38]); shape(c, '#c1d2d1', .045, [.95, .38], [1.15, .1], [1.5, .06], [1.62, .38]); line(c, .025, '#15110e88', [.6, .05], [.72, .36]); hatch(c, 1.15, .45, .45, .5, 5); box(c, .4, 1.05, 1.2, .55, DARKM); if (r) { c.fillStyle = '#6b2a16'; c.fillRect(.5, 1.3, 1, .22); flames(c, .5, 1.52, 1, t); } for (let x = .65; x < 1.5; x += .2) line(c, .035, INK, [x, 1.2], [x, 1.55]); box(c, .2, 1.6, 1.6, .37, RUST); if (r) { const v = t % 1; dot(c, 1.72, 1.4 + v * .3, .045, '#7fb0bb'); } limb(c, .09, '#6d8f96', [1.6, 1.3], [1.75, 1.3], [1.75, 1.6]); },
-  pure(c, b, t) { const r = b && b.run; box(c, .08, 1.68, 2.84, .29, DARKM); hatch(c, .2, 1.72, 2.5, .2, 18); [['#6b5334', .18], ['#7a7358', 1.08], ['#58818c', 1.98]].forEach(([f, x], k) => { box(c, x, .55, .82, 1.15, '#57594f', .2); box(c, x + .17, .82, .42, .66, '#1c211e', .08); c.fillStyle = f; c.fillRect(x + .21, .96 + (r ? Math.sin(t * 2 + k) * .03 : 0), .34, .48); line(c, .025, '#ffffff55', [x + .24, .88], [x + .24, 1.42]); rivets(c, [x + .1, .68], [x + .72, .68], [x + .1, 1.6], [x + .72, 1.6]); }); limb(c, .09, '#7a5c3c', [.6, .55], [.6, .28], [1.48, .28], [1.48, .55]); limb(c, .09, '#6d8f96', [1.62, .55], [1.62, .4], [2.4, .4], [2.4, .55]); gauge(c, 2.72, .42, .14, r ? .7 : .1); },
-  cool(c, b, t) { const r = b && b.run; box(c, .1, .4, 1.8, 1.57, '#87908a', .08); for (let k = 0; k < 7; k++) line(c, .035, '#15110eaa', [.2, .55 + k * .1], [.72, .55 + k * .1]); dot(c, 1.25, 1.2, .52, '#1a2224', .06); for (let k = 0; k < 6; k++) { const a = (r ? t * 7 : .3) + k * TAU / 6; shape(c, '#9db3b5', .02, [1.25, 1.2], [1.25 + Math.cos(a) * .45, 1.2 + Math.sin(a) * .45], [1.25 + Math.cos(a + .4) * .4, 1.2 + Math.sin(a + .4) * .4]); } dot(c, 1.25, 1.2, .09, BRASS, .03); hatch(c, .2, 1.4, .5, .42, 6); lamp(c, .34, 1.34, r, '#9cc7cf'); rivets(c, [.2, .5], [1.8, .5], [.2, 1.86], [1.8, 1.86]); },
-  pod(c, b, t) { for (const x of [.25, 2.5]) shape(c, DARKM, .055, [x, 2.5], [x + .26, 2.5], [x + .4, 3], [x - .12, 3]); c.beginPath(); c.moveTo(.2, 2.72); c.lineTo(.2, 1.5); c.bezierCurveTo(.2, -.05, 2.8, -.05, 2.8, 1.5); c.lineTo(2.8, 2.72); c.closePath(); c.fillStyle = '#8d8873'; c.fill(); c.save(); c.clip(); c.fillStyle = '#00000040'; c.fillRect(2.1, 0, 1, 3); c.fillStyle = '#ffffff1c'; c.fillRect(.2, 0, .35, 3); c.fillStyle = '#8f4630'; c.fillRect(0, 1.95, 3, .36); c.fillStyle = '#15110e55'; c.fillRect(0, 2.25, 3, .06); hatch(c, 2.1, .6, .7, 2, 9, .35); hatch(c, .3, 2.35, 2.2, .3, 16, .3); c.restore(); c.strokeStyle = INK; c.lineWidth = .075; c.stroke(); line(c, .04, INK, [.2, 1.5], [2.8, 1.5]); dot(c, 1.5, 1.08, .52, RUST, .06); dot(c, 1.5, 1.08, .39, '#26363a', .045); dot(c, 1.5, 1.08, .35, `rgba(214,176,98,${.55 + .08 * Math.sin(t * 1.5)})`); line(c, .04, '#fff7dc88', [1.3, 1.22], [1.52, .82]); for (let k = 0; k < 8; k++) rivets(c, [1.5 + Math.cos(k * TAU / 8) * .455, 1.08 + Math.sin(k * TAU / 8) * .455]); rivets(c, [.4, 1.62], [.9, 1.62], [2.1, 1.62], [2.6, 1.62]); line(c, .055, INK, [2.1, .5], [2.35, -.35]); lamp(c, 2.36, -.38, Math.sin(t * 3) > 0, '#c8553a'); box(c, .55, 2.36, .7, .3, '#3a3a34', .03); }
-};
-for (const k in Sim.LINE) ART[k] = c => { line(c, .3, INK, [.1, .75], [.5, .75], [.5, .25], [.9, .25]); line(c, .19, Sim.LINE[k].col, [.1, .75], [.5, .75], [.5, .25], [.9, .25]); };
+const mk = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.ceil(w), height: Math.ceil(h) });
+const mixc = (a, b, k) => { const p = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), q = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+const dk = (c, k) => mixc(c, '#1c1522', k), lt = (c, k) => mixc(c, '#fff2d2', k);
+/* 直接畫在地圖上的簡單筆觸 */
+const line = (c, w, f, ...p) => { c.strokeStyle = f; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); p.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.stroke(); };
+const dot = (c, x, y, r, f, lw = 0) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); if (lw) { c.strokeStyle = INK; c.lineWidth = lw; c.stroke(); } };
+const box = (c, x, y, w, h, f, r = .05, lw = .055) => { c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = f; c.fill(); if (lw) { c.strokeStyle = INK; c.lineWidth = lw; c.lineJoin = 'round'; c.stroke(); } };
 
-for (const k in ART) ART[k] = Look.as('m', ART[k]);
-
-/* 人物：腳底在 (0,0)，約 1.75 格高 */
-const SKIN = ['#c99a78', '#a87553', '#d9b496', '#8a5b41', '#c58f6a', '#dcb79c'], HAIR = ['#3a2a20', '#5b3a22', '#241f1f', '#6e6257', '#7a3f24', '#2e2a33'];
-function hairdo(c, k, f) {
-  c.fillStyle = f; c.strokeStyle = INK; c.lineWidth = .04; c.lineJoin = 'round'; c.beginPath();
-  if (k === 0) { c.moveTo(-.3, -1.36); c.lineTo(-.36, -1.62); c.lineTo(-.22, -1.66); c.lineTo(-.2, -1.86); c.lineTo(-.02, -1.72); c.lineTo(.12, -1.88); c.lineTo(.2, -1.7); c.lineTo(.34, -1.66); c.lineTo(.27, -1.5); c.lineTo(0, -1.58); c.lineTo(-.18, -1.46); }
-  if (k === 1) { c.moveTo(-.27, -1.12); c.bezierCurveTo(-.48, -1.5, -.3, -1.84, 0, -1.82); c.bezierCurveTo(.26, -1.84, .36, -1.62, .28, -1.5); c.lineTo(.02, -1.6); c.lineTo(-.14, -1.46); c.lineTo(-.14, -1.14); }
-  if (k === 2) { c.moveTo(-.29, -1.34); c.bezierCurveTo(-.34, -1.75, .3, -1.85, .29, -1.5); c.bezierCurveTo(.05, -1.6, -.1, -1.6, -.18, -1.36); c.closePath(); c.moveTo(-.1, -1.74); c.arc(-.16, -1.84, .13, 0, TAU); }
-  if (k === 3) { c.moveTo(-.28, -1.4); c.bezierCurveTo(-.3, -1.6, -.26, -1.66, -.16, -1.62); c.lineTo(-.18, -1.36); }
-  if (k === 4) { for (let i = 0; i < 6; i++) { const a = Math.PI * (1.05 + i * .17); c.moveTo(Math.cos(a) * .27 + .12, -1.45 + Math.sin(a) * .27); c.arc(Math.cos(a) * .27, -1.45 + Math.sin(a) * .27, .13, 0, TAU); } }
-  if (k === 5) { c.moveTo(-.28, -1.3); c.bezierCurveTo(-.4, -1.8, .34, -1.9, .32, -1.42); c.lineTo(.2, -1.52); c.lineTo(.12, -1.42); c.lineTo(.02, -1.54); c.lineTo(-.1, -1.4); }
-  c.closePath(); c.fill(); c.stroke();
-}
-const man = Look.as('m', (c, p, t, climb) => {
-  const mv = p.path && p.path.length && !p.still, wk = p.work && !mv, k = p.k % 6, down = p.act && p.act.k === 'sleep' && !mv || p.faint, sk = SKIN[k], suit = '#6b6a58', w = mv ? Math.sin(t * 10) : 0, sw = wk ? Math.sin(t * 9) : 0, br = mv || wk ? 0 : Math.sin(t * 2 + k) * .012;
-  c.save(); c.scale(p.dir || 1, 1); if (down) { c.translate(.75, p.act && p.act.bed ? -.78 : -.3); c.rotate(-Math.PI / 2); c.translate(0, .1); }
-  else { c.fillStyle = '#00000055'; c.beginPath(); c.ellipse(0, .01, .36, .06, 0, 0, TAU); c.fill(); }
-  const bob = mv ? Math.abs(w) * -.04 : 0;
-  if (climb) { limb(c, .14, suit, [-.1, -.6], [-.16, -.34 + w * .1], [-.12, -.06 + w * .12]); limb(c, .14, suit, [.1, -.6], [.16, -.34 - w * .1], [.12, -.06 - w * .12]); }
-  else { limb(c, .15, '#55543f', [-.07, -.62], [-.07 - w * .12, -.32], [-.09 - w * .24, -.05]); limb(c, .15, suit, [.08, -.62], [.1 + w * .14, -.32], [.08 + w * .24, -.05]); }
-  for (const x of climb ? [-.12, .12] : [-.09 - w * .24, .08 + w * .24]) box(c, x - .08, -.1, .24, .11, '#33291f', .04, .035);
-  c.translate(0, bob + br);
-  limb(c, .11, '#55543f', [-.12, -1], climb ? [-.24, -1.22 - w * .1] : [-.24, -.8], climb ? [-.18, -1.5 - w * .14] : wk ? [.02, -.74 + sw * .1] : [-.2 + w * .16, -.56]);
-  box(c, -.4, -1.08, .2, .42, '#4b4e4a', .07, .045);
-  shape(c, suit, .055, [-.2, -1.08], [.17, -1.08], [.2, -.78], [.18, -.55], [-.2, -.55], [-.22, -.8]); line(c, .03, '#15110e88', [-.02, -1.02], [0, -.6]); box(c, -.21, -.7, .41, .08, '#33291f', .01, .025); hatch(c, .04, -1, .12, .28, 3, .4);
-  shape(c, p.col, .045, [-.2, -1.12], [.2, -1.12], [.13, -.96], [.02, -.9], [-.12, -.97]);
-  const F = p.breath < 50 ? '#8b95a3' : p.hp < 50 ? '#b98a6a' : sk;
-  c.beginPath(); c.moveTo(-.28, -1.5); c.bezierCurveTo(-.3, -1.78, .3, -1.8, .3, -1.46); c.bezierCurveTo(.31, -1.24, .16, -1.1, .04, -1.1); c.bezierCurveTo(-.12, -1.1, -.26, -1.24, -.28, -1.5); c.fillStyle = F; c.fill(); c.strokeStyle = INK; c.lineWidth = .055; c.stroke();
-  c.fillStyle = '#0000001f'; c.beginPath(); c.ellipse(-.16, -1.36, .1, .22, .1, 0, TAU); c.fill();
-  const shut = down || rnd(t * 3 | 0, k * 7 + 1) > .95;
-  if (!climb) {
-    for (const [x, r] of [[.05, .07], [.21, .062]]) { if (shut) line(c, .025, INK, [x - .05, -1.42], [x + .05, -1.42]); else { c.beginPath(); c.ellipse(x, -1.43, r * .85, r, 0, 0, TAU); c.fillStyle = '#e6decb'; c.fill(); c.strokeStyle = INK; c.lineWidth = .022; c.stroke(); dot(c, x + .018, -1.42, .024, INK); } line(c, .016, '#15110e77', [x - .05, -1.345], [x + .04, -1.335]); }
-    const br2 = p.mood < 40 || p.breath < 50 ? .03 : -.01; line(c, .032, HAIR[k], [0, -1.55 - br2], [.11, -1.54 + br2]); line(c, .032, HAIR[k], [.17, -1.54 + br2], [.27, -1.55 - br2]); line(c, .026, INK, [.14, -1.4], [.18, -1.32], [.13, -1.31]);
-    if (p.breath < 50) dot(c, .1, -1.2, .045, '#3a1d18', .02); else line(c, .028, INK, [.05, -1.215], [.12, -1.205 + (p.mood < 40 ? -.015 : .012)], [.19, -1.22]);
-    if (k === 3) { shape(c, HAIR[3], .03, [-.1, -1.22], [.02, -1.24], [.12, -1.27], [.24, -1.24], [.2, -1.08], [.04, -1.02], [-.08, -1.08]); }
+/* 手繪筆觸。座標單位為一格，y 向上，原點在左下角 */
+const Sketch = (() => {
+  let g, sd = 5; const R = () => { sd = sd * 16807 % 2147483647; return sd / 2147483647; }, J = a => (R() - .5) * 2 * a;
+  const smooth = (p, closed = 1) => { const q = new Path2D(), n = p.length, m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (closed) { q.moveTo(...m(p[n - 1], p[0])); for (let i = 0; i < n; i++) q.quadraticCurveTo(...p[i], ...m(p[i], p[(i + 1) % n])); q.closePath(); } else { q.moveTo(...p[0]); for (let i = 1; i < n - 1; i++) q.quadraticCurveTo(...p[i], ...(i === n - 2 ? p[n - 1] : m(p[i], p[i + 1]))); if (n === 2) q.lineTo(...p[1]); } return q; };
+  const wob = (p, a = .012, closed = 1) => { const o = [], n = p.length; for (let i = 0; i < n - (closed ? 0 : 1); i++) { const A = p[i], B = p[(i + 1) % n], L = Math.hypot(B[0] - A[0], B[1] - A[1]) || .01, k = Math.max(3, Math.round(L / .3)), e = Math.min(.3, .06 / L); o.push(A, [A[0] + (B[0] - A[0]) * e, A[1] + (B[1] - A[1]) * e]); for (let j = 1; j < k; j++) o.push([A[0] + (B[0] - A[0]) * j / k + J(a), A[1] + (B[1] - A[1]) * j / k + J(a)]); o.push([B[0] - (B[0] - A[0]) * e, B[1] - (B[1] - A[1]) * e]); } if (!closed) o.push(p[n - 1]); return o; };
+  const ln = (p, c = INK, w = .05, s = 0) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.stroke(s ? smooth(p, 0) : smooth(wob(p, .01, 0), 0)); };
+  /* 底色、右下陰影、筆刷斑、左上亮邊、排線、墨線。o.w 線寬，o.b 圓滑外形，o.flat 不加陰影，o.nh 不畫排線 */
+  function shape(p, c, o = {}) {
+    const q = smooth(o.b ? p : wob(p, o.j), 1), X = p.map(a => a[0]), Y = p.map(a => a[1]), x0 = Math.min(...X), y0 = Math.min(...Y), x1 = Math.max(...X), y1 = Math.max(...Y), w = x1 - x0, h = y1 - y0, m = Math.min(w, h); g.fillStyle = c; g.fill(q);
+    if (!o.flat) {
+      g.save(); g.clip(q); g.fillStyle = dk(c, .3); g.globalAlpha = .75; const s = Math.min(.2, m * .24); g.beginPath(); g.moveTo(x1 + 1, y1 + 1); g.lineTo(x1 - s * .8, y1 + 1); for (let i = 0; i <= 6; i++) g.lineTo(x1 - s + J(s * .16), y1 - (h - s) * i / 6); for (let i = 0; i <= 6; i++) g.lineTo(x1 - s - (w - s) * i / 6, y0 + s * .8 + J(s * .12)); g.lineTo(x0 - 1, y0 - 1); g.lineTo(x1 + 1, y0 - 1); g.fill();
+      const n = Math.min(40, 3 + w * h * 8 | 0); for (let i = 0; i < n; i++) { g.globalAlpha = .08 + R() * .12; g.fillStyle = R() < .5 ? lt(c, .4) : dk(c, .45); g.beginPath(); g.ellipse(x0 + R() * w, y0 + R() * h, .04 + R() * .13, .015 + R() * .045, J(.6), 0, 7); g.fill(); }
+      g.globalAlpha = .6; g.strokeStyle = lt(c, .42); g.lineWidth = Math.min(.06, m * .14); const e = (o.w ?? .06) * .5 + g.lineWidth * .7; g.lineCap = 'round'; g.stroke(smooth([[x0 + e, y0 + h * .25], [x0 + e, y0 + h * .6], [x0 + e * 1.2, y1 - e * 1.4], [x0 + e * 2.2, y1 - e], [x0 + w * .6, y1 - e]], 0));
+      if (m > .45 && !o.nh) { g.globalAlpha = .4; g.strokeStyle = dk(c, .62); g.lineWidth = .022; for (let i = 0; i < 4 + w * 2; i++) { const a = x1 - .05 - i * .075, b = y0 + .04; g.beginPath(); g.moveTo(a, b); g.lineTo(a + .1, b + .12 + R() * .1); g.stroke(); } } g.restore();
+    }
+    if (o.w !== 0) { const v = o.w ?? .06; g.lineJoin = g.lineCap = 'round'; g.strokeStyle = INK; g.lineWidth = v; g.stroke(q); g.save(); g.translate(.01, -.013); g.lineWidth = v * .75; g.stroke(q); g.restore(); }
   }
-  hairdo(c, k, HAIR[k]);
-  const hx = climb ? .2 : wk ? .34 : .16 - w * .16, hy = climb ? -1.5 + w * .14 : wk ? -.9 + sw * .2 : -.56;
-  if (wk) { const a = -.7 + sw * .7; c.save(); c.translate(hx, hy); c.rotate(a); line(c, .085, INK, [-.12, 0], [.62, 0]); line(c, .045, '#8c6d48', [-.12, 0], [.62, 0]); shape(c, '#8b8d84', .035, [.54, -.3], [.64, -.06], [.64, .1], [.54, .3], [.53, 0]); c.restore(); }
-  limb(c, .11, suit, [.13, -1], climb ? [.26, -1.22 + w * .1] : wk ? [.24, -.8 + sw * .06] : [.2 - w * .06, -.78], [hx, hy]); dot(c, hx, hy, .065, sk, .03);
-  c.restore();
-});
+  const bx = (x, y, w, h, c, o) => shape([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], c, o);
+  const el = (x, y, a, b, c, o = {}) => { const p = []; for (let i = 0; i < 14; i++) { const t = i / 14 * TAU; p.push([x + Math.cos(t) * a * 1.03, y + Math.sin(t) * b * 1.03]); } shape(p, c, { b: 1, ...o }); };
+  const tube = (p, w, c, o = .045) => { g.lineCap = g.lineJoin = 'round'; const q = smooth(p, 0); g.strokeStyle = INK; g.lineWidth = w + o * 2; g.stroke(q); g.strokeStyle = c; g.lineWidth = w; g.stroke(q); g.save(); g.globalAlpha = .55; g.translate(w * .18, -w * .16); g.strokeStyle = dk(c, .3); g.lineWidth = w * .45; g.stroke(q); g.restore(); };
+  const leaf = (x, y, a, l, c) => shape([[x, y], [x + Math.cos(a - .4) * l * .6, y + Math.sin(a - .4) * l * .6], [x + Math.cos(a) * l, y + Math.sin(a) * l], [x + Math.cos(a + .4) * l * .6, y + Math.sin(a + .4) * l * .6]], c, { b: 1, w: .03, nh: 1 });
+  const fill = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  return { R, J, smooth, ln, shape, bx, el, tube, leaf, fill, get g() { return g; }, on(c, seed, f) { const o = g, q = sd; g = c; sd = seed; try { f(); } finally { g = o; sd = q; } } };
+})();
+const { ln, shape, bx, el, tube, leaf } = Sketch;
+/* 貼圖快取：同一種外觀只畫一次 */
+const Sprite = (() => {
+  const U = 72, P = .35, M = new Map();
+  return (key, w, h, f, u = U) => { let q = M.get(key); if (!q) { if (M.size > 420) M.clear(); q = mk((w + 2 * P) * u, (h + 2 * P) * u); const c = q.getContext('2d'); c.setTransform(u, 0, 0, -u, P * u, (h + P) * u); let n = 7; for (const a of key.split('/')[0]) n = n * 31 + a.charCodeAt(0) | 0; Sketch.on(c, Math.abs(n) % 99991 + 3, f); q.box = [-P, -P, w + 2 * P, h + 2 * P]; M.set(key, q); } return q; };
+})();
+const C1 = { metal: '#8ea39c', steel: '#8fa5b4', dark: '#66707c', red: '#c45a44', brass: '#c89a50', wood: '#9c6a44', glass: '#24404e' };
+const lampOn = (x, y, on, c = '#8cf0a8') => el(x, y, .08, .08, on ? c : '#5a4a44', { w: .035, nh: 1, flat: on });
+const fire = f => { for (let i = 0; i < 4; i++) { const x = i * .2, h = .2 + .1 * Math.sin(f * 1.6 + i * 2); shape([[x - .11, 0], [x + .11, 0], [x + .02, h]], i % 2 ? '#f08040' : '#f8c850', { w: .02, flat: 1 }); } };
+/* 每種設備：n 為運轉動畫張數，q 為存量或生長的段數；d(第幾張, 是否運轉, 段數) */
+const BODY = {
+  ladder: { d() { for (const x of [.14, .76]) bx(x, -.02, .12, 1.04, '#b07c48', { w: .045, flat: 1 }); for (const y of [.2, .7]) bx(.08, y, .86, .11, '#c8935a', { w: .04, flat: 1 }); } },
+  tile: { d() { bx(.01, .01, .98, .98, '#9a9284', { w: .055, nh: 1 }); bx(.14, .14, .72, .72, '#b0a894', { w: .035, nh: 1 }); ln([[.2, .2], [.8, .8]], dk('#9a9284', .4), .04); } },
+  bed: { d() { bx(.02, 0, .16, 1.2, '#7a4f36', { nh: 1 }); bx(1.82, 0, .15, .8, '#7a4f36', { nh: 1 }); bx(.1, .26, 1.8, .24, '#8e5f40', { nh: 1 }); bx(.14, .47, 1.74, .25, '#e4d8bc', { nh: 1 }); el(.46, .83, .3, .15, '#f4ecd8', { w: .05, nh: 1 }); shape([[.72, .5], [1.86, .44], [1.84, .88], [.76, .88]], '#5f9484', { nh: 1 }); } },
+  toilet: { d() { bx(.44, 1.05, .5, .62, '#dcd6c4'); ln([[.72, 1.6], [.72, 1.98]], INK, .13); ln([[.72, 1.6], [.72, 1.98]], '#7fa4b4', .06); shape([[.1, .78], [.86, .78], [.76, .42], [.68, .02], [.28, .02], [.3, .4], [.16, .52]], '#ece6d4'); bx(.05, .74, .84, .13, '#a8704a', { w: .05, nh: 1 }); el(.6, 1.42, .06, .06, C1.brass, { w: .03, nh: 1 }); } },
+  tank: { q: 5, d(f, r, q) { for (const x of [.3, 1.5]) bx(x, 0, .2, .3, C1.dark, { nh: 1 }); shape([[.12, .22], [1.88, .22], [1.92, 1.4], [1.6, 1.84], [.4, 1.84], [.08, 1.4]], C1.steel); for (const y of [.45, 1.38]) bx(.05, y, 1.9, .15, C1.red, { w: .045, nh: 1 }); bx(.78, .66, .42, .66, C1.glass, { w: .05, flat: 1 }); Sketch.fill('#62c8f4', .83, .7, .32, .58 * q / 5); } },
+  port: { n: 4, d(f, r) { bx(.06, 0, 1.88, .3, C1.dark, { nh: 1 }); shape([[.2, .28], [1.8, .28], [1.8, 1.3], [1.45, 1.72], [.55, 1.72], [.2, 1.3]], '#b08a5a'); el(1, .98, .52, .52, '#3a3c44'); el(1, .98, .36, .36, r ? '#7fd8f0' : '#59616c', { flat: 1, w: .04 }); if (r) for (let i = 0; i < 3; i++) { const v = ((i + f / 4) / 3) % 1; ln([[.78 + v * .4, .82], [.92 + v * .4, .98], [.78 + v * .4, 1.14]], '#ffffff', .05); } ['#e8b53c', '#53b4e8', '#a47a48', '#e08aa8'].forEach((c, i) => el(.4 + i * .4, .16, .11, .11, c, { w: .04, nh: 1 })); bx(.82, 1.7, .36, .2, C1.red, { w: .045, nh: 1 }); lampOn(1, 1.92, r, '#fff0a0'); } },
+  crank: { n: 4, d(f, r) { const x = 1.22, y = .98, a0 = f / 4 * Math.PI / 3; bx(.08, 0, 1.84, .3, '#b8503e', { nh: 1 }); for (const s of [-1, 1]) { ln([[x + s * .5, .25], [x, y]], INK, .18); ln([[x + s * .5, .25], [x, y]], '#7c7674', .1); } const g = Sketch.g; for (const [w, c] of [[.27, INK], [.17, '#c8924e']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.arc(x, y, .62, 0, 7); g.stroke(); } for (let i = 0; i < 3; i++) { const a = a0 + i * Math.PI / 3, p = [[x - Math.cos(a) * .54, y - Math.sin(a) * .54], [x + Math.cos(a) * .54, y + Math.sin(a) * .54]]; ln(p, INK, .1); ln(p, '#a8a49c', .045); } el(x, y, .12, .12, '#e0b050', { w: .045 }); bx(.12, .3, .42, .62, C1.metal, { nh: 1, w: .05 }); lampOn(.33, .7, r); } },
+  gen: { n: 4, d(f, r) { bx(2.1, 1.2, .36, 1.0, C1.dark, { nh: 1 }); bx(2.02, 2.1, .52, .16, C1.red, { nh: 1, w: .05 }); shape([[.1, 0], [2.0, 0], [2.0, 1.1], [1.7, 1.36], [.4, 1.36], [.1, 1.1]], '#8a7a6c'); bx(1.86, 0, 1.0, 1.05, C1.metal); bx(.34, .26, .9, .66, '#3a2420', { w: .055, flat: 1 }); if (r) { const g = Sketch.g; g.save(); g.translate(.5, .3); fire(f); g.restore(); } for (const x of [.6, .8, 1.0]) ln([[x, .28], [x, .9]], INK, .045); el(1.58, .92, .17, .17, '#f0e8d0', { w: .045, nh: 1 }); ln([[1.58, .92], [1.58 + (r ? .1 : -.1), 1.0]], C1.red, .04); el(2.36, .52, .3, .3, '#3a3c44'); for (let i = 0; i < 4; i++) leaf(2.36, .52, i * 1.57 + (r ? f / 4 * 1.57 : .4), .26, '#c8d2c8'); } },
+  hgen: { n: 4, d(f, r) { bx(.08, 0, 2.84, .3, C1.dark, { nh: 1 }); shape([[.2, .4], [.45, .28], [1.7, .28], [1.95, .45], [1.95, 1.15], [1.7, 1.34], [.45, 1.34], [.2, 1.15]], '#c08a9c'); for (const x of [.7, 1.1, 1.5]) ln([[x, .32], [x, 1.3]], dk('#c08a9c', .5), .045); bx(1.95, .28, .9, 1.1, C1.metal); el(2.4, .84, .32, .32, '#3a3c44'); for (let i = 0; i < 4; i++) leaf(2.4, .84, i * 1.57 + (r ? f / 4 * 1.57 : .4), .28, '#c8d2c8'); tube([[.5, 1.34], [.55, 1.75], [1.2, 1.75], [1.25, 1.34]], .1, '#e08aa8'); lampOn(2.7, 1.24, r); } },
+  geo: { n: 4, d(f, r) { for (const x of [.55, 2.45]) { ln([[x, -.1], [x, 1.5]], INK, .36); ln([[x, -.1], [x, 1.5]], '#b06a4a', .25); } shape([[.15, 0], [2.85, 0], [2.7, 1.15], [.3, 1.15]], '#9a6a54'); shape([[.4, 1.1], [2.6, 1.1], [2.6, 2.2], [2.1, 2.7], [.9, 2.7], [.4, 2.2]], C1.metal); el(1.5, 1.86, .58, .58, '#3a3c44'); for (let i = 0; i < 6; i++) leaf(1.5, 1.86, i * 1.047 + (r ? f / 4 * 1.047 : .2), .52, '#e0b868'); el(1.5, 1.86, .12, .12, '#e0b050', { w: .04 }); bx(.6, .24, 1.8, .6, '#3a2420', { w: .055, flat: 1 }); { const g = Sketch.g; g.save(); g.translate(.75, .28); fire(f); g.translate(.8, 0); fire(f + 2); g.restore(); } for (let x = .85; x < 2.3; x += .28) ln([[x, .26], [x, .82]], INK, .045); lampOn(2.36, 2.2, r, '#fff0a0'); } },
+  bat: { q: 5, d(f, r, q) { bx(.04, 0, .92, 1.62, C1.dark); for (const x of [.2, .62]) bx(x, 1.6, .18, .16, C1.brass, { w: .04, flat: 1 }); for (let k = 0; k < 5; k++) bx(.2, .16 + k * .27, .6, .19, k < q ? (q < 2 ? '#f08048' : '#f8cc50') : '#33363e', { w: .035, flat: 1 }); } },
+  oxy: { n: 4, d(f, r) { shape([[.04, 0], [1.94, 0], [1.96, 1.5], [1.66, 1.8], [.34, 1.8], [.04, 1.5]], C1.metal); el(1.32, 1.02, .5, .5, '#3a3c44'); for (let i = 0; i < 4; i++) leaf(1.32, 1.02, i * 1.57 + (r ? f / 4 * 1.57 : .5), .45, '#c8d2c8'); el(1.32, 1.02, .1, .1, '#e0b050', { w: .04 }); bx(.16, .5, .5, 1.02, '#4fae6c', { w: .05, nh: 1 }); for (let i = 0; i < 3; i++) ln([[.26 + i * .14, .56], [.3 + i * .12, .9], [.24 + i * .15, 1.2]], i % 2 ? '#a8e88a' : '#2c7a4c', .05, 1); bx(.16, .14, .7, .24, C1.glass, { w: .04, flat: 1 }); if (r) ln([[.24, .26], [.4, .32], [.55, .2], [.76, .27]], '#8cf0c8', .04); lampOn(1.1, .24, r); lampOn(1.36, .24, r, '#f0c050'); } },
+  elec: { n: 4, d(f, r) { bx(.06, 0, 1.88, .5, C1.dark); for (const [x, c] of [[.16, '#6cc0e4'], [1.06, '#d890b0']]) { shape([[x, .48], [x + .78, .48], [x + .78, 2.2], [x + .6, 2.4], [x + .18, 2.4], [x, 2.2]], c, { nh: 1 }); ln([[x + .39, .7], [x + .39, 2.3]], INK, .1); ln([[x + .39, .7], [x + .39, 2.3]], '#e0b050', .05); if (r) for (let i = 0; i < 5; i++) { const v = (i * .21 + f / 4) % 1, g = Sketch.g; g.fillStyle = '#ffffffc0'; g.beginPath(); g.arc(x + .16 + i * .23 % .46, .7 + v * 1.4, .045, 0, 7); g.fill(); } bx(x - .05, 2.32, .88, .17, C1.red, { w: .045, nh: 1 }); } tube([[.55, 2.5], [.6, 2.78], [1.4, 2.78], [1.45, 2.5]], .09, C1.brass); lampOn(1, .26, r, '#8ce0ff'); } },
+  grow: { n: 4, d(f, r) { bx(.06, 0, 1.88, .3, C1.dark, { nh: 1 }); bx(.16, .28, 1.68, 1.2, '#4fae6c', { nh: 1 }); for (let i = 0; i < 7; i++) { const a = .34 + i * .22, h = .5 + (i * .37 % .4), s = r ? Math.sin(f * 1.57 + i) * .05 : 0; ln([[a, .34], [a + s, .34 + h * .5], [a - s, .34 + h]], i % 3 ? '#2c7a4c' : '#b8f09a', .075, 1); } if (r) for (let i = 0; i < 5; i++) { const g = Sketch.g; g.fillStyle = '#e8ffd8c0'; g.beginPath(); g.arc(.35 + i * .32, .4 + (i * .29 + f / 4) % 1 * .95, .045, 0, 7); g.fill(); } ln([[.32, .6], [.32, 1.3]], '#ffffff90', .07); shape([[.04, 1.44], [1.96, 1.44], [1.74, 1.8], [.26, 1.8]], C1.red, { nh: 1 }); bx(.8, 1.78, .4, .16, C1.brass, { w: .045, nh: 1 }); } },
+  farm: { q: 6, d(f, r, q) { const h = .15 + q / 5 * .95; for (let i = 0; i < 4; i++) { const x = .34 + i * .44, k = h * (.85 + i * .37 % .3); ln([[x, .5], [x + .03, .5 + k * .5], [x, .5 + k]], INK, .11, 1); ln([[x, .5], [x + .03, .5 + k * .5], [x, .5 + k]], '#6f9a48', .055, 1); if (q > 0) for (const [u, d] of [[.35, 0], [.55, 1], [.78, 0]]) leaf(x, .5 + k * u, d ? 2.7 : .45, .1 + q * .035, d ? '#6f9e48' : '#83b454'); if (q === 5) { el(x - .02, .55 + k, .13, .13, '#e2604a', { w: .04, nh: 1 }); } } bx(.05, 0, 1.9, .54, C1.wood); for (const x of [.68, 1.3]) ln([[x, .04], [x, .5]], INK, .035); } },
+  melt: { n: 4, d(f, r) { shape([[.5, 1.2], [.62, 1.78], [.95, 1.62], [1.05, 1.2]], '#d4ecf2', { nh: 1, w: .05 }); shape([[.95, 1.2], [1.2, 1.7], [1.55, 1.74], [1.6, 1.2]], '#b8dce8', { nh: 1, w: .05 }); shape([[.12, 1.4], [1.88, 1.4], [1.5, .85], [.5, .85]], C1.steel, { nh: 1 }); bx(.35, .28, 1.3, .6, C1.dark, { nh: 1 }); bx(.52, .36, .96, .4, '#3a2420', { w: .045, flat: 1 }); if (r) { const g = Sketch.g; g.save(); g.translate(.7, .38); fire(f); g.restore(); } bx(.16, 0, 1.68, .3, C1.red, { nh: 1 }); if (r) el(1.72, .68 - f * .07, .05, .07, '#62c8f4', { w: .025, flat: 1 }); } },
+  pure: { n: 4, d(f, r) { bx(.05, 0, 2.9, .34, '#5f6a7c', { nh: 1 }); ['#a87a4a', '#a4ac5c', '#6cc4e8'].forEach((c, i) => { const x = .52 + i * .98; shape([[x - .38, .32], [x + .38, .32], [x + .38, 1.34], [x + .18, 1.58], [x - .18, 1.58], [x - .38, 1.34]], '#b4c0c4', { nh: 1 }); bx(x - .16, .5, .32, .8, C1.glass, { w: .045, flat: 1 }); Sketch.fill(c, x - .12, .54, .24, .56 + (r ? .1 * Math.sin(f * 1.57 + i) : 0)); bx(x - .13, 1.54, .26, .13, C1.brass, { w: .035, nh: 1 }); }); tube([[.52, 1.66], [.56, 1.84], [1.46, 1.84], [1.5, 1.66]], .07, C1.brass, .035); lampOn(2.76, .17, r); } },
+  cool: { n: 4, d(f, r) { bx(.05, 0, 1.9, 1.66, '#a8c4cc'); el(1.26, .84, .55, .55, '#3a4a54'); for (let i = 0; i < 4; i++) leaf(1.26, .84, i * 1.57 + (r ? f / 4 * 1.57 : .4), .5, '#d8f0f4'); el(1.26, .84, .1, .1, '#e0b050', { w: .04 }); for (let i = 0; i < 4; i++) ln([[.18, 1.4 - i * .17], [.56, 1.4 - i * .17]], dk('#a8c4cc', .5), .05); lampOn(.36, .36, r, '#8ce0ff'); } },
+  pod: { n: 2, d(f) { for (const x of [.35, 2.3]) shape([[x - .12, 0], [x + .46, 0], [x + .32, .5], [x, .5]], C1.dark, { nh: 1 }); shape([[.12, .34], [2.88, .34], [2.94, 1.2], [2.76, 2.1], [2.2, 2.75], [1.5, 2.92], [.8, 2.75], [.24, 2.1], [.06, 1.2]], '#d8cfb4', { b: 1, w: .075 }); bx(.12, .62, 2.76, .34, C1.red, { w: .05, nh: 1 }); el(1.5, 1.82, .62, .62, C1.brass, { w: .06 }); el(1.5, 1.82, .45, .45, '#ffe09a', { w: .05, nh: 1 }); ln([[1.26, 1.72], [1.52, 2.06]], '#fffbe8', .08); for (let i = 0; i < 8; i++) { const a = i * TAU / 8; el(1.5 + Math.cos(a) * .54, 1.82 + Math.sin(a) * .54, .03, .03, INK, { w: 0, flat: 1 }); } ln([[2.2, 2.7], [2.4, 3.2]], INK, .06); el(2.41, 3.22, .08, .08, f ? '#ff6a50' : '#8a4a40', { w: .035, flat: 1 }); bx(.5, .1, .7, .24, C1.dark, { w: .04, nh: 1 }); } }
+};
+const ART = {};
+for (const t in BODY) ART[t] = (c, b, time = 0, q = .6) => { const B = BODY[t], [w, h] = t === 'pod' ? [3, 3] : Sim.size(t), run = !!(b && b.run) || t === 'pod', f = B.n && run ? (time * (t === 'pod' ? 1 : 9) | 0) % B.n : 0, v = t === 'farm' ? (b ? b.g >= 1 ? 5 : b.g * 5 | 0 : 5) : B.q ? Math.round(q * 5) : 0, s = Sprite(`${t}/${+run}/${f}/${v}`, w, h, () => B.d(f, run, v)); c.drawImage(s, ...s.box); };
+const PIPE = { e: '#e8b53c', w: '#53b4e8', d: '#b5813f', h: '#e58aac' };
+for (const k in PIPE) { Sim.LINE[k].col = PIPE[k]; ART[k] = c => { line(c, .34, INK, [.12, .75], [.5, .75], [.5, .25], [.88, .25]); line(c, .22, PIPE[k], [.12, .75], [.5, .75], [.5, .25], [.88, .25]); line(c, .06, '#ffffff88', [.14, .7], [.45, .7]); }; }
 
-/* 地形：相鄰格共用抖動過的頂點，輪廓才不會看出格子 */
-const Ground = (() => {
-  const { W, H, N } = Sim, U = 40, mk = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), cv = mk(W * U, H * U), c = Look.skin(cv.getContext('2d'), 'g'), back = mk(W * U, H * U), b = Look.skin(back.getContext('2d'), 'w');
-  const TONE = [null, ['#6e573f', '#5a4532', '#84694b'], ['#4c5a37', '#38452a', '#728248'], ['#3a3839', '#272526', '#5d5a5a'], ['#6a5140', '#523d30', '#846650'], ['#93a9ad', '#6f888f', '#c3d2d1'], ['#58565a', '#444247', '#74716f'], ['#2a2726', '#1c1a1a', '#3b3735'], ['#a5422a', '#6b2419', '#e0853e'], null];
-  const HOT = ['#594642', '#443330', '#7a5c50'], COLD = ['#5e6a70', '#48545b', '#82918f'];
-  let g, zone;
-  const jit = (x, y) => { for (const [a, d] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) { const i = (y + d) * W + x + a; if (g[i] === 9) return [x, y]; } const i = y * 97 + x; if (x < 1 || y < 1 || x >= W || y >= H) return [x, y];
-    // 轉角往內收，挖出來的洞才不會是方的
-    let n = 0, sx = 0, sy = 0; for (const [a, d] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) if (!g[(y + d) * W + x + a]) { n++; sx += a ? -1 : 1; sy += d ? -1 : 1; }
-    const k = n === 1 ? .24 : n === 3 ? .1 : 0; return [x + (rnd(i, 1) - .5) * .34 + sx * k, y + (rnd(i, 2) - .5) * .17 + sy * k * .8]; };
-  const hm = (x, y) => { const i = y * 97 + x; return g[y * W + x] === 9 || g[(y - 1) * W + x] === 9 || y < 1 || y >= H ? [x + .5, y] : [x + .5 + (rnd(i, 3) - .5) * .3, y + (rnd(i, 4) - .5) * .17]; };
-  const vm = (x, y) => { const i = y * 97 + x; return g[y * W + x] === 9 || g[y * W + x - 1] === 9 || x < 1 || x >= W ? [x, y + .5] : [x + (rnd(i, 5) - .5) * .36, y + .5 + (rnd(i, 6) - .5) * .3]; };
-  const edges = (x, y) => [[jit(x, y), hm(x, y), jit(x + 1, y)], [jit(x + 1, y), vm(x + 1, y), jit(x + 1, y + 1)], [jit(x + 1, y + 1), hm(x, y + 1), jit(x, y + 1)], [jit(x, y + 1), vm(x, y), jit(x, y)]];
-  const tone = i => g[i] === 6 && zone[i] === 3 ? HOT : g[i] === 6 && zone[i] === 1 ? COLD : TONE[g[i]];
+/* 人物：腳底在 (0,0)。背上的呼吸瓶會隨肺裡的氧氣變色 */
+const CREW = [
+  { skin: '#c88a62', hair: '#54392a', coat: '#d0853e', pants: '#6a5646', boot: '#3c3430', hat: 'helmet' }, { skin: '#f3cfac', hair: '#dcb668', coat: '#6a9c60', pants: '#7a5f44', boot: '#503a2c', hat: 'straw' }, { skin: '#d99e74', hair: '#3c2c2a', coat: '#4f7eb0', pants: '#3e4a64', boot: '#4c382c', hat: 'cap' },
+  { skin: '#a8704e', hair: '#e2ded4', coat: '#99485a', pants: '#443e48', boot: '#302a2c', hat: 'spike' }, { skin: '#e2ae88', hair: '#30445a', coat: '#dcc89c', pants: '#4e6a74', boot: '#5a4030', hat: 'band' }, { skin: '#f0c4a0', hair: '#8a4632', coat: '#ece4d0', pants: '#5c6e8c', boot: '#5a3e30', hat: 'nurse' }];
+function guy(k, pose, f, mood, air) {
+  const c = CREW[k], g = Sketch.g, S = 1.2, n = { w: .05, nh: 1 }, s1 = [0, 1, 0, -1][f % 4], up = pose === 'walk' && f % 2 ? .03 : 0;
+  const leg = (a, b, l = 0) => { tube([[a, .74], [(a + b) / 2 + .05, .44], [b, .15 + l]], .16, c.pants); shape([[b - .12, .02 + l], [b + .2, .02 + l], [b + .24, .12 + l], [b + .08, .24 + l], [b - .12, .24 + l]], c.boot, { w: .045, nh: 1, j: .004 }); };
+  const arm = (p, b) => { tube(p, .13, b ? dk(c.coat, .22) : lt(c.coat, .05), .042); const e = p.at(-1); el(e[0], e[1], .085, .085, c.hat === 'helmet' ? '#96683f' : c.skin, { w: .038, nh: 1 }); };
+  const A = { stand: [[[.12, S], [.26, .98], [.2, .78]], [[-.15, S], [-.27, .98], [-.24, .76]]], walk: [[[.12, S], [.2 - s1 * .14, 1], [.2 - s1 * .24, .84]], [[-.13, S], [-.16 + s1 * .16, 1.0], [-.1 + s1 * .28, .82]]], work: [[[.12, S], [.38, 1.1 + f * .12], [.54, 1.02 + f * .34]], [[-.1, S], [.18, 1.0 + f * .1], [.42, .96 + f * .24]]], crank: [[[.12, S], [.4, 1.12], [.62, 1.1 + s1 * .2]], [[-.1, S], [.16, .96], [.55, 1.0 + s1 * .2]]], climb: [[[.12, S], [.32, 1.42 + f * .1], [.26, 1.66 + f * .16]], [[-.13, S], [-.32, 1.5 - f * .1], [-.26, 1.8 - f * .16]]] }[pose] || [[[.12, S], [.26, .98], [.2, .78]], [[-.15, S], [-.27, .98], [-.24, .76]]];
+  g.save(); g.translate(0, up); arm(A[0], 1); g.translate(0, -up);
+  if (pose === 'walk') { leg(-.06, -.04 - s1 * .24, s1 < 0 ? .06 : 0); leg(.06, .04 + s1 * .24, s1 > 0 ? .0 : .05); } else if (pose === 'climb') { leg(-.1, -.14, f * .2); leg(.1, .1, .2 - f * .2); } else { leg(-.1, -.16); leg(.1, .12); }
+  g.translate(0, up);
+  bx(-.46, .74, .24, .56, '#c8d4d4', { w: .045, nh: 1 }); Sketch.fill(['#d8503c', '#e8a040', '#58c4e0', '#58c4e0'][air], -.42, .78, .16, .12 + air * .12); bx(-.4, 1.28, .12, .09, C1.brass, { w: .035, flat: 1 }); tube([[-.34, 1.36], [-.2, 1.44], [-.08, 1.3]], .035, '#5a5450', .02);
+  shape([[-.23, .66], [.23, .66], [.21, 1], [.17, 1.27], [-.16, 1.27], [-.22, 1]], c.coat, { w: .05, nh: 1, j: .005 }); ln([[-.21, .78], [.21, .78]], dk(c.coat, .6), .05); if (c.hat === 'nurse') { ln([[.02, 1.02], [.16, 1.02]], '#c4403c', .05); ln([[.09, .95], [.09, 1.09]], '#c4403c', .05); } else ln([[.06, 1.2], [.07, .84]], dk(c.coat, .45), .025);
+  if (pose === 'work') { g.save(); g.translate(.5, 1 + f * .3); g.rotate(-.5 + f * .75); ln([[0, -.1], [0, .72]], INK, .11); ln([[0, -.1], [0, .72]], '#a87646', .06); shape([[-.34, .56], [0, .76], [.34, .56], [0, .64]], '#c4ccd0', { w: .045, nh: 1 }); g.restore(); }
+  if (c.hat === 'nurse') shape([[-.52, 1.3], [-.05, 1.28], [0, 1.9], [-.3, 2.08], [-.52, 1.85]], c.hair, n); if (c.hat === 'straw') { tube([[-.34, 1.5], [-.46, 1.28], [-.4, 1]], .16, c.hair, .04); ln([[-.47, 1.06], [-.33, 1.04]], '#c4504a', .06); }
+  shape([[-.34, 1.5], [-.22, 1.32], [.1, 1.26], [.35, 1.36], [.45, 1.62], [.38, 1.92], [.05, 2.06], [-.3, 1.96], [-.43, 1.72]], mood === 'weak' ? mixc(c.skin, '#8a9ab0', .4) : c.skin, { b: 1, w: .055, nh: 1 });
+  if (pose === 'climb') shape([[-.44, 1.5], [.44, 1.5], [.42, 1.9], [0, 2.08], [-.42, 1.9]], c.hair, { b: 1, w: .05, nh: 1 });
+  else {
+    el(-.2, 1.6, .08, .11, c.skin, { w: .035, nh: 1 }); g.globalAlpha = .35; g.fillStyle = '#e0604a'; for (const a of [-.02, .36]) { g.beginPath(); g.ellipse(a, 1.49, .07, .045, 0, 0, 7); g.fill(); } g.globalAlpha = 1;
+    for (const [a, r] of [[.08, .115], [.31, .1]]) { if (mood === 'shut') ln([[a - .08, 1.67], [a, 1.63], [a + .08, 1.67]], INK, .035, 1); else { g.fillStyle = '#fdfaf0'; g.beginPath(); g.ellipse(a, 1.68, r, r * 1.2, 0, 0, 7); g.fill(); g.strokeStyle = INK; g.lineWidth = .032; g.stroke(); g.fillStyle = INK; g.beginPath(); g.arc(a + .035, 1.67, .042, 0, 7); g.fill(); } }
+    const b = mood === 'weak' || mood === 'sad' ? .05 : -.01; ln([[0, 1.85 - b], [.15, 1.86 + b * .6]], dk(c.hair, .3), .045); ln([[.25, 1.86 + b * .6], [.39, 1.83 - b]], dk(c.hair, .3), .045); ln([[.21, 1.62], [.265, 1.55], [.2, 1.535]], dk(c.skin, .55), .03, 1);
+    if (mood === 'weak') el(.2, 1.41, .055, .045, '#5a2a2a', { w: .03, flat: 1 }); else ln([[.11, 1.42], [.2, mood === 'sad' ? 1.45 : 1.39], [.29, 1.43]], INK, .032, 1);
+  }
+  const H = { nurse() { shape([[-.48, 1.68], [-.5, 1.98], [-.2, 2.2], [.2, 2.18], [.45, 1.94], [.4, 1.86], [.1, 1.94], [-.14, 1.84], [-.25, 1.62]], c.hair, { b: 1, ...n }); shape([[-.42, 2], [.36, 2.04], [.34, 2.2], [-.36, 2.18]], '#f6f2e6', { w: .045, nh: 1 }); ln([[.06, 2.05], [.06, 2.17]], '#c4403c', .05); ln([[0, 2.11], [.12, 2.11]], '#c4403c', .05); },
+    cap() { shape([[-.46, 1.62], [-.46, 1.94], [.3, 1.98], [.1, 1.9], [-.24, 1.86], [-.28, 1.6]], c.hair, { b: 1, ...n }); shape([[-.5, 1.9], [.42, 1.9], [.38, 2.12], [.1, 2.27], [-.25, 2.24], [-.48, 2.1]], '#cc5846', n); shape([[.28, 1.88], [.66, 1.86], [.62, 1.97], [.3, 2]], '#a8443a', { w: .045, nh: 1 }); },
+    helmet() { shape([[-.46, 1.55], [-.46, 1.9], [-.2, 1.9], [-.27, 1.55]], c.hair, { b: 1, w: .04, nh: 1 }); if (pose !== 'climb') { shape([[-.26, 1.45], [.1, 1.44], [.38, 1.46], [.34, 1.27], [.1, 1.17], [-.16, 1.24]], c.hair, { b: 1, w: .045, nh: 1 }); ln([[.1, 1.38], [.27, 1.38]], '#3a1c1c', .035); } shape([[-.52, 1.88], [.54, 1.88], [.42, 2.1], [.2, 2.28], [-.18, 2.28], [-.44, 2.12]], '#ecb53e', { w: .055, nh: 1 }); bx(-.58, 1.84, 1.18, .09, '#c88e30', { w: .045, flat: 1 }); el(.36, 2.04, .12, .12, '#fff6c8', { w: .045, nh: 1 }); },
+    straw() { shape([[-.46, 1.6], [-.46, 1.94], [.4, 1.96], [.3, 1.86], [.06, 1.92], [-.2, 1.8], [-.28, 1.6]], c.hair, { b: 1, ...n }); el(0, 1.98, .66, .12, '#dcc088', n); shape([[-.36, 1.98], [.36, 1.98], [.28, 2.28], [-.26, 2.28]], '#e4ca94', n); ln([[-.35, 2.06], [.35, 2.06]], '#b85040', .08); },
+    spike() { shape([[-.46, 1.6], [-.5, 2], [-.52, 2.28], [-.32, 2.12], [-.24, 2.42], [-.06, 2.16], [.08, 2.44], [.2, 2.15], [.42, 2.3], [.42, 1.94], [.1, 1.96], [-.2, 1.84], [-.28, 1.6]], c.hair, { ...n, j: .004 }); ln([[-.45, 1.93], [.42, 1.97]], '#5a4030', .08); if (pose !== 'climb') for (const a of [.08, .32]) el(a, 2, .12, .1, '#86ccd4', { w: .045, nh: 1 }); },
+    band() { shape([[-.48, 1.55], [-.5, 1.95], [-.2, 2.18], [.25, 2.16], [.45, 1.94], [.1, 1.94], [-.16, 1.82], [-.25, 1.5]], c.hair, { b: 1, ...n }); ln([[-.46, 1.94], [.43, 2]], INK, .17); ln([[-.46, 1.94], [.43, 2]], '#48a2a6', .1); leaf(-.46, 1.93, 3.7, .3, '#48a2a6'); } };
+  H[c.hat](); arm(A[1]); g.restore();
+}
+function man(c, p, t, climb) {
+  const mv = p.path && p.path.length && !p.still, wk = p.work && !mv, k = p.k % 6, down = p.act && p.act.k === 'sleep' && !mv || p.faint, crank = wk && p.act && p.act.k === 'crank';
+  const pose = down ? 'stand' : climb ? 'climb' : mv ? 'walk' : crank ? 'crank' : wk ? 'work' : 'stand', f = pose === 'walk' || pose === 'crank' ? (t * 9 | 0) % 4 : pose === 'stand' ? 0 : (t * 5 | 0) % 2, weak = p.faint || p.breath < 50 || p.hp < 40;
+  const mood = down || rnd(t * 3 | 0, k * 7 + 1) > .95 ? 'shut' : weak ? 'weak' : p.mood < 40 ? 'sad' : 'ok', air = Math.max(0, Math.min(3, p.breath / 26 | 0)), s = Sprite(`m${k}/${pose}/${f}/${mood}/${air}`, 1.8, 2.5, () => { Sketch.g.translate(.9, 0); guy(k, pose, f, mood, air); });
+  c.save(); c.scale(p.dir || 1, 1); if (down) { c.translate(.85, p.act && p.act.bed ? -.92 : -.36); c.rotate(-Math.PI / 2); } else { c.fillStyle = '#120c1455'; c.beginPath(); c.ellipse(0, .01, .4, .06, 0, 0, TAU); c.fill(); }
+  const z = .86, [x, y, w, h] = s.box; c.drawImage(s, (x - .9) * z, -(h + y) * z, w * z, h * z); c.restore();
+}
+
+/* 地形：相鄰格共用同一個扭曲函數，輪廓不規則又接得起來。地板保持平整，設備才站得穩。
+   每座小鎮各留一張畫好的地形，切換時不必重畫 */
+const makeGround = () => {
+  const { W, H, N } = Sim, U = 40, cv = mk(W * U, H * U), c = cv.getContext('2d'), back = mk(W * U, H * U), b = back.getContext('2d'); let g, zone, kind;
+  const TONE = [null, '#765a45', '#5d6f45', '#4d484c', '#85573f', '#86a8b6', '#625c68', '#3a343c', '#b04a30', null], HOT = '#6e4c48', COLD = '#66788a';
+  const hs = (x, y, k) => { const s = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453; return s - Math.floor(s); }, vn = (x, y, k) => { const a = Math.floor(x), d = Math.floor(y), u = x - a, v = y - d, s = t => t * t * (3 - 2 * t); return (hs(a, d, k) * (1 - s(u)) + hs(a + 1, d, k) * s(u)) * (1 - s(v)) + (hs(a, d + 1, k) * (1 - s(u)) + hs(a + 1, d + 1, k) * s(u)) * s(v); };
+  const at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? 7 : g[y * W + x];
+  function warp(x, y) {
+    let dx = (vn(x * 1.7, y * 1.7, 1) - .5) * .32 + (vn(x * 5, y * 5, 3) - .5) * .1, dy = (vn(x * 1.7, y * 1.7, 2) - .5) * .32 + (vn(x * 5, y * 5, 4) - .5) * .1; const Y = Math.round(y), X = Math.round(x);
+    if (Math.abs(y - Y) < .01) for (const X2 of [Math.floor(x - .01), Math.floor(x + .01)]) { if (!at(X2, Y - 1) && at(X2, Y)) dy = Math.max(0, Math.min(.05, dy)); if (at(X2, Y) === 9 || at(X2, Y - 1) === 9) dy = 0; }
+    if (Math.abs(x - X) < .01) for (const Y2 of [Math.floor(y - .01), Math.floor(y + .01)]) if (at(X, Y2) === 9 || at(X - 1, Y2) === 9) dx = 0; return [x + dx, y + dy];
+  }
+  const tone = i => g[i] === 6 ? zone[i] === 3 ? HOT : zone[i] === 1 ? COLD : TONE[6] : TONE[g[i]];
+  const side = (a, d, u, v) => { const p = []; for (let i = 0; i <= 4; i++) p.push(warp(a + u * i / 4, d + v * i / 4)); return p; }, trace = (q, p, first) => p.forEach((a, i) => i || !first ? q.lineTo(...a) : q.moveTo(...a));
   function cell(x, y) {
     const i = y * W + x, m = g[i]; if (!m) return; if (m === 9) { c.save(); c.translate(x, y); ART.tile(c); c.restore(); return; }
-    const C = tone(i), E = edges(x, y), R = k => rnd(i, k); c.save(); c.beginPath(); E.forEach((e, k) => { if (!k) c.moveTo(...e[0]); c.lineTo(...e[1]); c.lineTo(...e[2]); }); c.closePath(); c.fillStyle = C[0]; c.fill(); c.strokeStyle = C[0]; c.lineWidth = .05; c.stroke(); c.clip();
-    const dab = (k, f, w, h) => { c.fillStyle = f; c.beginPath(); c.ellipse(x + R(k), y + R(k + 1), w * (.6 + R(k + 2)), h * (.6 + R(k + 3)), R(k + 4) * 3, 0, TAU); c.fill(); };
-    if (Look.cur.sym) { symbols(x, y, m, i, R); c.restore(); return; }
-    const D = Look.cur.dabs ?? 1; if (D) { dab(10, C[1] + '88', .45, .2); dab(20, C[2] + '44', .4, .14); dab(30, C[1] + '66', .3, .12); dab(40, C[2] + '33', .3, .1); } if (D > 1) { dab(110, C[2] + '55', .22, .09); dab(120, C[1] + '99', .26, .1); dab(130, C[2] + '66', .12, .05); dab(140, C[1] + '88', .14, .06); }
-    const st = (n, col, lw, f) => { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.beginPath(); for (let k = 0; k < n; k++) f(k); c.stroke(); };
-    if (m === 1) { st(4, '#15110e66', .028, k => { const a = x + R(k + 50), e = y + R(k + 60), l = .08 + R(k + 70) * .14; c.moveTo(a, e); c.lineTo(a + l, e + .03); }); if (R(80) > .55) { const a = x + .2 + R(81) * .6, e = y + .25 + R(82) * .5; c.fillStyle = C[2]; c.beginPath(); c.ellipse(a, e, .12, .08, R(83), 0, TAU); c.fill(); c.strokeStyle = '#15110e99'; c.lineWidth = .03; c.stroke(); } }
-    if (m === 6 || m === 7) { st(3, '#15110e88', .032, k => { const a = x + R(k + 50), e = y + R(k + 60); c.moveTo(a, e); c.lineTo(a + .16, e + .1 - R(k + 62) * .2); c.lineTo(a + .3, e + .14); }); shape(c, C[2] + '55', 0, [x + R(90) * .6, y + .3], [x + .3 + R(91) * .5, y + .1], [x + .5 + R(92) * .4, y + .42]); if (zone[i] === 3 && R(93) > .8) st(1, '#c0562a', .045, () => { c.moveTo(x + R(94), y + .1); c.lineTo(x + R(95), y + .5); c.lineTo(x + R(96), y + .9); }); }
-    if (m === 2) for (let k = 0; k < 6; k++) { const a = x + R(k + 50), e = y + .15 + R(k + 60) * .85, u = (R(k + 70) - .5) * .3; line(c, .11, '#1f2818', [a, e], [a + u, e - .26]); line(c, .06, k % 3 ? '#66763f' : '#8b9552', [a, e], [a + u, e - .26]); }
-    if (m === 3) for (let k = 0; k < 3; k++) { const a = x + .15 + R(k + 50) * .7, e = y + .15 + R(k + 60) * .7; shape(c, C[1], .025, [a - .2, e + .1], [a - .04, e - .17], [a + .2, e - .05], [a + .1, e + .17]); line(c, .03, '#8d8883', [a - .15, e + .05], [a - .03, e - .12]); }
-    if (m === 4) for (let k = 0; k < 4; k++) { const a = x + .15 + R(k + 50) * .7, e = y + .15 + R(k + 60) * .7, r = .08 + R(k + 70) * .07; dot(c, a, e, r, '#b0713c', .035); dot(c, a - r * .3, e - r * .35, r * .35, '#e0b074'); }
-    if (m === 5) { shape(c, C[2] + 'aa', 0, [x + R(50) * .4, y + .8], [x + .3 + R(51) * .3, y + .1], [x + .6 + R(52) * .3, y + .5]); st(3, '#3d555c99', .03, k => { const a = x + R(k + 60), e = y + R(k + 64); c.moveTo(a, e); c.lineTo(a + .3 * (R(k + 68) - .3), e + .35); }); st(1, '#f0f4ec99', .035, () => { c.moveTo(x + .2 + R(74) * .4, y + .2); c.lineTo(x + .1 + R(75) * .4, y + .55); }); }
-    if (m === 8) { dot(c, x + .5, y + .5, .42, '#e08a3a'); dot(c, x + .5, y + .5, .24, '#f2d07c'); st(3, '#3a140c', .05, k => { c.moveTo(x + R(k + 50), y); c.lineTo(x + R(k + 54), y + .5); c.lineTo(x + R(k + 58), y + 1); }); }
-    c.restore();
-  }
-  /* 地質剖面圖例：藍圖和版畫風格用符號與線條密度分辨材質 */
-  function symbols(x, y, m, i, R) {
-    const print = Look.cur.light, st = (lw, a, f) => { c.strokeStyle = `rgba(21,17,14,${a})`; c.lineWidth = lw; c.lineCap = 'round'; c.beginPath(); f(); c.stroke(); };
-    const rows = (n, a, sl = 0) => st(.026, a, () => { for (let k = 0; k < n; k++) { const e = y + (k + .5) / n; c.moveTo(x - .05, e); c.quadraticCurveTo(x + .5, e + (rnd(y * n + k, 3) - .5) * .1 + sl, x + 1.05, e + sl * 0); } });
-    if (print) { c.fillStyle = m === 5 ? '#dfe8e4' : m === 3 ? '#4a4440' : m === 7 ? '#5a5048' : m === 2 ? '#8a9a5c' : '#00000000'; c.globalAlpha = .55; c.fillRect(x - .3, y - .3, 1.6, 1.6); c.globalAlpha = 1; }
-    if (m === 1) { rows(print ? 5 : 2, print ? .34 : .16); st(.04, .55, () => { for (let k = 0; k < 4; k++) { const a = x + R(k + 50), e = y + R(k + 60); c.moveTo(a, e); c.lineTo(a + .01 + (k % 2) * .1, e); } }); }
-    if (m === 6 || m === 7) { const hot = zone[i] === 3; st(.03, .5, () => { const o = y % 2 ? .5 : 0; for (const e of [.02, .52]) { c.moveTo(x - .1, y + e); c.lineTo(x + 1.1, y + e); } c.moveTo(x + .25 + o, y + .02); c.lineTo(x + .25 + o, y + .52); c.moveTo(x + .75 - o, y + .52); c.lineTo(x + .75 - o, y + 1); if (m === 7) for (let k = -4; k < 8; k++) { c.moveTo(x + k * .16, y); c.lineTo(x + k * .16 + .6, y + 1); } if (print) for (let k = 0; k < 4; k++) { c.moveTo(x + k * .25, y + .1); c.lineTo(x + k * .25 + .1, y + .4); } }); if (hot) { c.strokeStyle = print ? '#a5422a' : '#ff9a62'; c.lineWidth = .04; c.beginPath(); c.moveTo(x + R(94), y); c.lineTo(x + R(95), y + .5); c.lineTo(x + R(96), y + 1); c.stroke(); } }
-    if (m === 2) { rows(2, .16); st(.045, .75, () => { for (let k = 0; k < 4; k++) { const a = x + .14 + k * .24, e = y + .35 + R(k + 60) * .6; for (const u of [-.09, 0, .09]) { c.moveTo(a, e); c.lineTo(a + u, e - .24); } } }); }
-    if (m === 3) for (let k = 0; k < 4; k++) { const a = x + .15 + R(k + 50) * .7, e = y + .15 + R(k + 60) * .7; c.fillStyle = INK; c.beginPath(); c.moveTo(a - .13, e + .09); c.lineTo(a, e - .13); c.lineTo(a + .14, e + .07); c.fill(); }
-    if (m === 4) { rows(2, .16); for (let k = 0; k < 4; k++) { const a = x + .15 + R(k + 50) * .7, e = y + .15 + R(k + 60) * .7, r = .08 + R(k + 70) * .07; dot(c, a, e, r, print ? '#c0561c' : '#ffb060', .04); } }
-    if (m === 5) st(.028, .42, () => { for (let k = -3; k < 6; k++) { c.moveTo(x + k * .2 + .6, y - .02); c.lineTo(x + k * .2, y + 1.02); } c.moveTo(x + R(60) * .4, y + .2); c.lineTo(x + .5 + R(61) * .4, y + .8); });
-    if (m === 8) { dot(c, x + .5, y + .5, .42, '#e08a3a', .04); dot(c, x + .5, y + .5, .24, '#f2d07c', .03); }
+    let C = tone(i); if (m === 1) C = mixc(C, '#9a7c5c', Math.max(0, vn(x * .23, y * .3, 5) - .45) * 1.2); const R = k => rnd(i, k), q = new Path2D(); trace(q, side(x, y, 1, 0), 1); trace(q, side(x + 1, y, 0, 1)); trace(q, side(x + 1, y + 1, -1, 0)); trace(q, side(x, y + 1, 0, -1)); q.closePath();
+    c.fillStyle = c.strokeStyle = C; c.lineWidth = .05; c.fill(q); c.stroke(q); c.save(); c.clip(q); const A = lt(C, .35), B = dk(C, .45);
+    for (let k = 0; k < 7; k++) { c.globalAlpha = .1 + R(k + 10) * .14; c.fillStyle = R(k + 20) < .5 ? A : B; c.beginPath(); c.ellipse(x + R(k + 30), y + R(k + 40), .1 + R(k + 50) * .32, .05 + R(k + 60) * .1, (R(k + 70) - .5) * 1.4, 0, 7); c.fill(); } c.globalAlpha = 1;
+    if (m === 8) { dot(c, x + .5, y + .5, .46, '#f0903c'); dot(c, x + .5, y + .5, .26, '#ffe08a'); for (let k = 0; k < 3; k++) line(c, .06, '#5a2018', [x + R(k + 50), y], [x + R(k + 54), y + .5], [x + R(k + 58), y + 1]); }
+    c.restore(); if (m > 6) return;
+    const chunk = (a, d, r, f, w) => { c.beginPath(); for (let j = 0; j < 7; j++) { const t = j / 7 * TAU, u = r * (.8 + rnd(i + j, a * 9 | 0) * .4), X = a + Math.cos(t) * u * 1.2, Y = d + Math.sin(t) * u; j ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.closePath(); c.fillStyle = f; c.fill(); c.strokeStyle = INK; c.lineWidth = w; c.lineJoin = 'round'; c.stroke(); c.globalAlpha = .55; c.fillStyle = '#fff2d2'; c.beginPath(); c.ellipse(a - r * .35, d - r * .35, r * .32, r * .18, -.5, 0, 7); c.fill(); c.globalAlpha = 1; };
+    const many = m === 4 || m === 3 ? 2 : m === 5 ? 1 : R(80) < .4 ? 1 : 0; for (let k = 0; k < many; k++) chunk(x + .28 + (many > 1 ? k * .42 : R(81) * .45), y + .28 + R(k + 83) * .45, m === 4 ? .15 + R(k + 85) * .05 : m === 3 ? .16 : m === 5 ? .16 : .08 + R(85) * .07, m === 4 ? '#e8994c' : m === 3 ? '#2e2a30' : m === 5 ? '#d4ecf2' : m === 2 ? '#8eae58' : lt(C, .2), .035);
+    if (m === 2) for (let k = 0; k < 3; k++) { const a = x + .12 + R(k + 90) * .75, e = y + .4 + R(k + 94) * .55; line(c, .09, INK, [a, e], [a + .08 * (k - 1), e - .24]); line(c, .045, k % 2 ? '#a8c86a' : '#7a9a4c', [a, e], [a + .08 * (k - 1), e - .24]); }
+    if (m === 1 && R(97) < .5) line(c, .03, dk(C, .4), [x + R(98) * .7, y + R(99)], [x + R(98) * .7 + .2, y + R(99) + .03]);
+    if (m === 6 && zone[i] === 3 && R(93) > .82) line(c, .06, '#d8683c', [x + R(94), y + .1], [x + R(95), y + .5], [x + R(96), y + .9]);
   }
   function rim(x, y) {
-    const K = Look.cur;
-    const i = y * W + x; if (!g[i] || g[i] === 9) return; const E = edges(x, y), D = [-W, 1, W, -1], IN = [[0, 1], [-1, 0], [0, -1], [1, 0]], C = tone(i);
-    E.forEach((e, k) => {
-      const n = i + D[k]; if (n < 0 || n >= N) return; const q = g[n], [nx, ny] = IN[k];
-      if (!q) {
-        const off = d => e.map(([a, z]) => [a + nx * d, z + ny * d]);
-        if (K.soft) { for (const [d, w, a] of K.back ? [[.06, .1, .5]] : [[.05, .5, .1], [.05, .32, .14], [.05, .16, .3]]) { c.globalAlpha = a * (k === 0 ? 1.5 : .6); line(c, w, K.back ? '#7f9a96' : C[2], ...off(d)); } c.globalAlpha = 1; }
-        else if (!K.sym) { c.globalAlpha = k === 0 ? .85 : .4; line(c, .1, C[2], ...off(.13)); c.globalAlpha = 1; }
-        if (!K.soft) { c.strokeStyle = '#15110ea0'; c.lineWidth = .032; c.beginPath(); for (let h = 0; h < 5; h++) { const u = (h + rnd(i, h + k * 9)) / 5, [a, z] = u < .5 ? [e[0][0] + (e[1][0] - e[0][0]) * u * 2, e[0][1] + (e[1][1] - e[0][1]) * u * 2] : [e[1][0] + (e[2][0] - e[1][0]) * (u * 2 - 1), e[1][1] + (e[2][1] - e[1][1]) * (u * 2 - 1)], l = .12 + rnd(i, h + k * 5 + 40) * .24; c.moveTo(a, z); c.lineTo(a + nx * l + ny * .06, z + ny * l + .06 * nx); } c.stroke(); }
-        if (K.rimInk !== 0) line(c, K.sym ? .08 : .11 * (K.rimInk || 1), INK, ...e);
-        if (k === 0 && g[i] === 2 || k === 0 && g[i] === 1 && zone[i] === 2) for (let h = 0; h < 4; h++) { const a = x + .1 + h * .24, u = (rnd(i, h + 77) - .5) * .16; line(c, .07, INK, [a, y + .04], [a + u, y - .2 - rnd(i, h) * .14]); line(c, .03, '#7b8a4a', [a, y + .04], [a + u, y - .18 - rnd(i, h) * .14]); }
-        if (k === 2 && (g[i] === 5 || zone[i] === 1) && rnd(i, 7) > .4) shape(c, '#aebfc0', .035, [x + .3, y + .98], [x + .42, y + 1.12 + rnd(i, 8) * .3], [x + .56, y + .98]);
-      } else if (q !== g[i] && k < 2 && q !== 9) { c.globalAlpha = K.soft ? .2 : .55; line(c, .045, INK, ...e); c.globalAlpha = 1; }
-    });
+    const i = y * W + x, m = g[i], st = (p, w, f) => { const q = new Path2D(); trace(q, p, 1); c.strokeStyle = f; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.stroke(q); };
+    for (const [n, p, floor] of [[at(x + 1, y), () => side(x + 1, y, 0, 1)], [at(x, y + 1), () => side(x, y + 1, 1, 0), 1]]) {
+      if (m === n || m === 9 && !n || n === 9 && !m) continue; if (!m !== !n) { const e = p(); if (floor && !m) st(e.map(([a, d]) => [a, d + .1]), .07, '#ffeec466'); st(e, .125, INK); } else st(p(), .055, '#2a201ca0');
+      if (floor && m && !n && m !== 9 && zone[i] !== 3 && rnd(i, 5) > .8) for (let h = 0; h < 3; h++) { const a = x + .25 + h * .18, l = .3 + rnd(i, h + 6) * .6; line(c, .085, INK, [a, y + 1], [a + .04, y + 1 + l]); line(c, .04, '#7fa450', [a, y + 1], [a + .04, y + .97 + l]); }
+      if (floor && !m && n && n !== 9 && zone[i] !== 3 && rnd(i, 9) > .72) for (let h = 0; h < 3; h++) { const a = x + .2 + rnd(i, h) * .6, u = (rnd(i, h + 77) - .5) * .16; line(c, .08, INK, [a, y + 1], [a + u, y + .78 - rnd(i, h) * .12]); line(c, .04, '#8fb458', [a, y + 1], [a + u, y + .8 - rnd(i, h) * .12]); }
+    }
   }
   function paint(x0, y0, x1, y1) {
     x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(W, x1); y1 = Math.min(H, y1); c.save(); c.setTransform(U, 0, 0, U, 0, 0); c.beginPath(); c.rect(x0, y0, x1 - x0, y1 - y0); c.clip(); c.clearRect(x0, y0, x1 - x0, y1 - y0);
     const each = f => { for (let y = Math.max(0, y0 - 1); y < Math.min(H, y1 + 1); y++) for (let x = Math.max(0, x0 - 1); x < Math.min(W, x1 + 1); x++) f(x, y); }; each(cell); each(rim); c.restore();
   }
-  /* 換風格後的岩壁：柔和漸層、方格紙或紙張 */
-  function wall2(K) {
-    const lo = mk(W, H), q = lo.getContext('2d'), im = q.createImageData(W, H); for (let i = 0; i < N; i++) { const v = K.soft || K.px ? .8 + rnd(i, 210) * .3 : 1; im.data.set([...K.wall[zone[i]].map(n => n * v), 255], i * 4); } q.putImageData(im, 0, 0);
-    b.save(); b.setTransform(U, 0, 0, U, 0, 0); b.imageSmoothingQuality = 'high'; b.drawImage(lo, 0, 0, W, H);
-    if (K.grid) for (let n = 0; n <= W; n++) { b.strokeStyle = K.grid[n % 5 ? 0 : 1]; b.lineWidth = n % 5 ? .03 : .04; b.beginPath(); b.moveTo(n, 0); b.lineTo(n, H); if (n <= H) { b.moveTo(0, n); b.lineTo(W, n); } b.stroke(); }
-    if (K.back) for (let n = 0; n < 90; n++) { const x = rnd(n, 301) * W, y = rnd(n, 302) * H, w = .5 + rnd(n, 303) * 1.6, h = 2 + rnd(n, 304) * 5, d = n % 2 ? 1 : -1; b.fillStyle = `rgba(20,34,38,${.05 + rnd(n, 305) * .09})`; b.beginPath(); b.moveTo(x - w, y); b.quadraticCurveTo(x - w * .2, y + h * .3 * d, x, y + h * d); b.quadraticCurveTo(x + w * .3, y + h * .3 * d, x + w, y); b.quadraticCurveTo(x + w * .2, y - h * .3 * d, x, y - h * .8 * d); b.quadraticCurveTo(x - w * .3, y - h * .3 * d, x - w, y); b.fill(); }
-    if (K.vol || K.px) for (let i = 0; i < N; i++) { const [x, y] = Sim.xy(i), R = k => rnd(i, k + 200); for (let k = 0; k < 4; k++) { b.fillStyle = k % 2 ? 'rgba(255,240,210,.05)' : 'rgba(0,0,8,.13)'; b.beginPath(); b.ellipse(x + R(k), y + R(k + 5), .2 + R(k + 9) * .7, .08 + R(k + 12) * .25, R(k + 15) * 3, 0, TAU); b.fill(); } }
-    if (K.light) { b.strokeStyle = 'rgba(92,64,38,.16)'; b.lineWidth = .025; b.beginPath(); for (let i = 0; i < N; i++) if (rnd(i, 220) > .5) { const [x, y] = Sim.xy(i), a = x + rnd(i, 221), e = y + rnd(i, 222); for (let k = 0; k < 3; k++) { b.moveTo(a, e + k * .12); b.lineTo(a + .3 + rnd(i, 223 + k) * .5, e + k * .12); } } b.stroke(); }
-    b.restore();
-  }
   function wall() {
-    if (Look.cur.wall) return wall2(Look.cur);
-    const P = [['#4a463d', '#3c3932', '#5a5548'], ['#46525a', '#384349', '#586469'], ['#474a38', '#393c2d', '#595d45'], ['#4b3733', '#3a2a28', '#624740']]; b.save(); b.setTransform(U, 0, 0, U, 0, 0);
-    for (let i = 0; i < N; i++) { const [x, y] = Sim.xy(i); b.fillStyle = P[zone[i]][0]; b.fillRect(x, y, 1.02, 1.02); }
-    for (let i = 0; i < N; i++) { const [x, y] = Sim.xy(i), C = P[zone[i]], R = k => rnd(i, k + 200); for (let k = 0; k < 3; k++) { b.fillStyle = C[1 + k % 2] + '55'; b.beginPath(); b.ellipse(x + R(k), y + R(k + 5), .3 + R(k + 9) * .7, .12 + R(k + 12) * .25, R(k + 15) * 3, 0, TAU); b.fill(); } b.strokeStyle = '#15110e4a'; b.lineWidth = .03; b.beginPath(); if (R(20) > .45) { const a = x + R(21), e = y + R(22); b.moveTo(a, e); b.lineTo(a + .3 * (R(23) - .5), e + .3); b.lineTo(a + .5 * (R(24) - .5), e + .6); } if (R(25) > .7) { const a = x + R(26), e = y + R(27); for (let k = 0; k < 4; k++) { b.moveTo(a + k * .1, e); b.lineTo(a + k * .1 - .14, e + .22); } } b.stroke(); }
-    b.restore();
+    const P = ['#6f6052', '#4f6a7c', '#5f6e54', '#74503f']; b.save(); b.setTransform(U, 0, 0, U, 0, 0); const lo = mk(W, H), q = lo.getContext('2d'); for (let i = 0; i < N; i++) { q.fillStyle = P[zone[i]]; q.fillRect(i % W, i / W | 0, 1, 1); } b.imageSmoothingQuality = 'high'; b.drawImage(lo, 0, 0, W, H);
+    for (let i = 0; i < N * 2; i++) { const R = k => rnd(i, k + 200), x = R(1) * W, y = R(2) * H, C = P[zone[(y | 0) * W + (x | 0)]]; b.globalAlpha = .07 + R(3) * .1; b.fillStyle = R(4) < .5 ? lt(C, .3) : dk(C, .5); b.beginPath(); b.ellipse(x, y, .2 + R(5) * .8, .08 + R(6) * .3, (R(7) - .5), 0, 7); b.fill(); } b.globalAlpha = 1;
+    // 生命艙所在的大廳：木板或鋼板牆
+    const C = kind === 'hot' ? '#8a5f4c' : '#8d765f'; b.fillStyle = C; b.fillRect(23, 16, 20, 8); for (let k = 0; k < 420; k++) { b.globalAlpha = .07 + rnd(k, 401) * .09; b.fillStyle = rnd(k, 402) < .5 ? lt(C, .3) : dk(C, .4); b.beginPath(); b.ellipse(23 + rnd(k, 403) * 20, 16 + rnd(k, 404) * 8, .15 + rnd(k, 405) * .6, .05 + rnd(k, 406) * .16, 0, 0, 7); b.fill(); } b.globalAlpha = 1;
+    for (let x = 23; x <= 43; x += kind === 'hot' ? 2 : 1.25) { line(b, .04, dk(C, .45), [x, 16], [x + .02, 24]); line(b, .02, lt(C, .2), [x + .05, 16], [x + .06, 24]); } if (kind === 'hot') for (let x = 23.3; x < 43; x += 2) for (const y of [18.4, 23.5]) dot(b, x, y, .06, dk(C, .5)); b.fillStyle = dk(C, .22); b.fillRect(23, 23.45, 20, .55); line(b, .04, dk(C, .5), [23, 23.45], [43, 23.45]); b.restore();
   }
-  let old = '';
-  return { cv, back, U, reset() { old = ''; }, update(s) { g = s.g; zone = s.zone; const now = g.join(''); if (now === old) return false; if (!old) { wall(); paint(0, 0, W, H); } else for (let i = 0; i < N; i++) if (now[i] !== old[i]) { const [x, y] = Sim.xy(i); paint(x - 2, y - 2, x + 3, y + 3); } old = now; return true; } };
-})();
+  let old = null;
+  return { cv, back, U, update(s) { if (old && old.g !== s.g) old = null; g = s.g; zone = s.zone; kind = s.kind; if (old && old.v === s.gv) return false; const was = old && old.c; if (!was) { wall(); paint(0, 0, W, H); } else for (let i = 0; i < N; i++) if (g[i] !== was[i]) { const x = i % W, y = i / W | 0; paint(x - 2, y - 2, x + 3, y + 4); } old = { v: s.gv, g, c: g.slice() }; return true; } };
+};
 
 </script>
 <script>
 {
-const { W, H, N, DAY, MAT, RES, BLD, LINE, TABS, SK, GOALS, POD, xy } = Sim, $ = q => document.querySelector(q), KEY = 'deep-breath-3';
+const { W, H, N, DAY, MAT, RES, BLD, LINE, TABS, SK, POD, xy } = Sim, $ = q => document.querySelector(q), OLD = 'deep-breath-3', KEY = 'deep-breath-4', SLOT = 'deep-breath-slot';
 const HOW = [
   '按 F 選挖掘，在地圖上拖出一個框。左邊的藻團、右邊的銅礦都先挖一點。',
   '按 3 選手搖發電機，按 4 選藻製氧機，放在地板上。再按 2 選電線，拖過兩台設備。',
@@ -757,10 +815,21 @@ const HOW2 = [
   '培養槽吃二氧化碳，適合放在低處。電解製氧機的氫氣管可以接到氫發電機。',
   '點上方四條自給率，能看到每一環缺什麼。'
 ];
+const HOWHOT = [
+  '這裡沒有冰，但是銅和煤很多。先把生命艙右邊的地方挖開。',
+  '生命艙右邊發亮的是地熱核心。先挖開它上方，再蓋地熱發電機，它不用燃料。',
+  '在生命艙左邊蓋藻製氧機，用電線接到地熱發電機。',
+  '兩座小鎮都要蓋對外接口，並接上水管。再點「幹線」，把水設成送往熱岩鎮。',
+  '把電線接到對外接口。再點「幹線」，把電設成送往溫帶鎮。',
+  '往下挖一層比較涼。種植箱接水管，太熱時在旁邊放冷卻機。',
+  '培養槽吃二氧化碳和水，適合放在低處。',
+  '點上方四條自給率，能看到每一環缺什麼。'
+];
 const MODE = 'deep-breath-mode';
 let compact = false, ghost = null, batch = [], finger = null, seen = {};
-const cv = $('#map'), real = Look.skin(cv.getContext('2d'), 'o'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, smooth = new WeakMap(), mk = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
-let cx = real, low = null, lx = null;
+const cv = $('#map'), cx = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, smooth = new WeakMap(), mk = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+let Ground; const grounds = [];
+let w, demo = false, cams = [], busy = false, report = null;
 let clock2 = 0, s, cam, tool = 'look', pick = null, view = 'none', speed = 1, sheet = null, tab = -1, vw = 1, vh = 1, stroke = null, endSeen = false, clock = 0, mouse = null, hov = -1;
 
 /* ---------- 光與氣體：低解析度算好再平滑放大 ---------- */
@@ -783,17 +852,15 @@ function light() {
   for (const b of s.b) { const [w, h] = Sim.size(b.t); put(b.i + (w >> 1) - (h >> 1) * W, b.run ? (b.t === 'gen' || b.t === 'geo' ? 1.15 : .95) : .5); } for (const p of s.p) if (!p.dead) put(p.i - W, .9);
   const go = (i, n) => { const v = L[n] - (s.g[i] ? .27 : .055); if (v > L[i]) L[i] = v; };
   for (let k = 0; k < 2; k++) { for (let i = W; i < N; i++) { go(i, i - 1); go(i, i - W); } for (let i = N - W - 1; i >= 0; i--) { go(i, i + 1); go(i, i + W); } }
-  const D = Look.cur.dark === undefined ? [8, 10, 14, 1] : Look.cur.dark; if (!D) return dx.clearRect(0, 0, W, H); const im = dx.createImageData(W, H); for (let i = 0; i < N; i++) { const a = Math.max(0, 1 - Math.max(L[i], s.g[i] ? .2 : .28)); im.data.set([D[0], D[1], D[2], Math.min(1, a * D[3]) * (s.g[i] ? 168 : 170)], i * 4); } dx.putImageData(im, 0, 0);
+  const D = [22, 15, 28, .78], im = dx.createImageData(W, H); for (let i = 0; i < N; i++) { const a = Math.max(0, 1 - Math.max(L[i], s.g[i] ? .2 : .28)); im.data.set([D[0], D[1], D[2], Math.min(1, a * D[3]) * (s.g[i] ? 168 : 170)], i * 4); } dx.putImageData(im, 0, 0);
 }
 const glow = mk(128, 128); { const g = glow.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(226,176,96,.34)'); r.addColorStop(1, 'rgba(226,176,96,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }
 const vig = mk(256, 160); { const g = vig.getContext('2d'), r = g.createRadialGradient(128, 80, 60, 128, 80, 150); r.addColorStop(0, 'rgba(6,7,9,0)'); r.addColorStop(1, 'rgba(6,7,9,.48)'); g.fillStyle = r; g.fillRect(0, 0, 256, 160); }
-const grain = mk(160, 160); { const g = grain.getContext('2d'), im = g.createImageData(160, 160); for (let i = 0; i < 25600; i++) { const v = Math.random(); im.data.set([v > .5 ? 235 : 0, v > .5 ? 225 : 0, v > .5 ? 200 : 0, Math.random() * 20], i * 4); } g.putImageData(im, 0, 0); }
-let gp;
 
 /* ---------- 每格畫面 ---------- */
 const OFF = { e: -.28, w: -.09, d: .1, h: .29 };
 function lines(on, t) {
-  const PC = Look.cur.pipe || { e: '#8d7434', w: '#5b7d86', d: '#74593a', h: '#855a68' }, PI = Look.cur.pipeInk || INK;
+  const PC = { e: '#b08c3c', w: '#5c93ac', d: '#8f6c42', h: '#b27c90' }, PI = INK;
   for (const k in LINE) {
     const A = s.L[k], o = .5 + OFF[k], P = new Path2D(), J = [];
     for (let i = 0; i < N; i++) if (A[i]) { const [x, y] = xy(i), r = A[i + 1], d = A[i + W], l = A[i - 1], u = A[i - W]; if (r) { P.moveTo(x + o, y + o); P.lineTo(x + 1 + o, y + o); } if (d) { P.moveTo(x + o, y + o); P.lineTo(x + o, y + 1 + o); } if (!(r || d || l || u)) { P.moveTo(x + o, y + o); P.lineTo(x + o + .01, y + o); } if (!((l && r && !u && !d) || (u && d && !l && !r)) || (x + y) % 4 === 0) J.push([x + o, y + o]); }
@@ -804,20 +871,21 @@ function lines(on, t) {
 }
 const place = (t, i, f) => { const [x, y] = xy(i), h = t === 'pod' ? 3 : Sim.size(t)[1]; cx.save(); cx.translate(x, y - h + 1); f(h); cx.restore(); };
 function draw(dt) {
-  const z = cam.z, t = still ? 0 : clock, K = Look.cur, full = cv.width / vw, on = view === 'pipe'; let dpr = full;
-  if (K.px) { const n = Math.max(1, Math.round(z * full / K.px)), w = Math.ceil(cv.width / n), h = Math.ceil(cv.height / n); if (!low) { low = mk(w, h); lx = Look.skin(low.getContext('2d', { willReadFrequently: true }), 'o'); } if (low.width !== w || low.height !== h) { low.width = w; low.height = h; } low.n = n; dpr = full / n; cx = lx; } else cx = real;
-  cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#14100e'; cx.fillRect(0, 0, cx.canvas.width, cx.canvas.height); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
-  const snapPx = v => K.px ? Math.round(v) : v; cx.setTransform(dpr * z, 0, 0, dpr * z, snapPx(dpr * (vw / 2 - cam.x * z)), snapPx(dpr * (vh / 2 - cam.y * z)));
+  const z = cam.z, t = still ? 0 : clock, dpr = cv.width / vw, on = view === 'pipe';
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#1c1512'; cx.fillRect(0, 0, cv.width, cv.height); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+  cx.setTransform(dpr * z, 0, 0, dpr * z, dpr * (vw / 2 - cam.x * z), dpr * (vh / 2 - cam.y * z));
   const x0 = Math.max(0, cam.x - vw / z / 2), y0 = Math.max(0, cam.y - vh / z / 2), x1 = Math.min(W, cam.x + vw / z / 2), y1 = Math.min(H, cam.y + vh / z / 2), layer = c => cx.drawImage(c, x0 * Ground.U, y0 * Ground.U, (x1 - x0) * Ground.U, (y1 - y0) * Ground.U, x0, y0, x1 - x0, y1 - y0), see = (x, y, w, h) => x + w > x0 - 1 && x < x1 + 1 && y + h > y0 - 2 && y < y1 + 2;
   layer(Ground.back); if (!on) lines(false, t);
   for (let i = 0; i < N; i++) if (s.lad[i]) { const [x, y] = xy(i); if (see(x, y, 1, 1)) { cx.save(); cx.translate(x, y); ART.ladder(cx); cx.restore(); } }
-  if (K.dark !== null) cx.drawImage(glow, POD % W - 5, 14, 13, 13); place('pod', POD, () => ART.pod(cx, null, t));
-  for (const b of s.b) { const [x, y] = xy(b.i); if (!see(x, y - 3, 3, 4)) continue; place(b.t, b.i, () => { let q; if (b.t === 'bat' || b.t === 'tank') { const n = (b.t === 'bat' ? ['e'] : ['w', 'd', 'h']).map(k => Sim.link(s, b, k)).find(Boolean); q = n ? n.q / n.cap : 0; } ART[b.t](cx, b, t, q); }); if ((b.t === 'gen' || b.t === 'melt' || b.t === 'geo') && b.run && K.dark !== null) cx.drawImage(glow, x - 2, y - 4, 6, 6); }
+  cx.drawImage(glow, POD % W - 5, 14, 13, 13); place('pod', POD, () => ART.pod(cx, null, t));
+  for (const b of s.b) { const [x, y] = xy(b.i); if (!see(x, y - 3, 3, 4)) continue; place(b.t, b.i, () => { let q; if (b.t === 'bat' || b.t === 'tank') { const n = (b.t === 'bat' ? ['e'] : ['w', 'd', 'h']).map(k => Sim.link(s, b, k)).find(Boolean); q = n ? n.q / n.cap : 0; } ART[b.t](cx, b, t, q); }); if ((b.t === 'gen' || b.t === 'melt' || b.t === 'geo') && b.run) cx.drawImage(glow, x - 2, y - 4, 6, 6); }
   for (const p of s.p) { if (p.dead) continue; const m = smooth.get(p) || smooth.set(p, { x: p.x, y: p.y }).get(p), k = Math.min(1, dt * 11 * Math.max(1, speed)); const vy = p.y - m.y; m.x += (p.x - m.x) * k; m.y += vy * k; cx.save(); cx.translate(m.x + .5, m.y + 1); man(cx, p, t + p.k, s.lad[p.i] && Math.abs(vy) > .05 && Math.abs(p.x - m.x) < .2); cx.restore(); }
-  if (view !== 'heat') cx.drawImage(haze, 0, 0, W, H); if (on) cx.globalAlpha = .7; layer(Ground.cv); cx.globalAlpha = 1;
+  if (view !== 'heat') cx.drawImage(haze, 0, 0, W, H); if (on) cx.globalAlpha = .85; layer(Ground.cv); cx.globalAlpha = 1;
   if (view === 'none') cx.drawImage(dark, 0, 0, W, H); else { cx.globalAlpha = .45; cx.drawImage(dark, 0, 0, W, H); cx.globalAlpha = 1; } if (view === 'heat') cx.drawImage(haze, 0, 0, W, H);
-  if (K.lights && view === 'none') { cx.globalCompositeOperation = 'lighter'; const lamp = (x, y, r, a) => { cx.globalAlpha = a * K.lights; cx.drawImage(glow, x - r, y - r, 2 * r, 2 * r); }; lamp(POD % W + 1.5, 21, 7, 1); for (const b of s.b) if (b.run) { const [x, y] = xy(b.i), [w, h] = Sim.size(b.t); lamp(x + w / 2, y + 1 - h / 2, 2.6, b.t === 'gen' || b.t === 'geo' || b.t === 'melt' ? 1.4 : .8); } cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
-  if (on) { lines(true, t); for (const b of s.b) { const io = BLD[b.t].io; if (!io) continue; place(b.t, b.i, () => { const w = Sim.size(b.t)[0]; [...io].forEach((k, n) => { const ok = Sim.link(s, b, k), x = w / 2 + (n - (io.length - 1) / 2) * .42; box(cx, x - .17, -.17, .34, .34, ok ? LINE[k].col : '#e6decb', .04, .06); if (!ok) { line(cx, .06, '#a8422b', [x - .09, -.09], [x + .09, .09]); line(cx, .06, '#a8422b', [x + .09, -.09], [x - .09, .09]); } }); }); } }
+  if (view === 'none') { cx.globalCompositeOperation = 'lighter'; const lamp = (x, y, r, a) => { cx.globalAlpha = a * .5; cx.drawImage(glow, x - r, y - r, 2 * r, 2 * r); }; lamp(POD % W + 1.5, 21, 7, 1); for (const b of s.b) if (b.run) { const [x, y] = xy(b.i), [w, h] = Sim.size(b.t); lamp(x + w / 2, y + 1 - h / 2, 2.6, b.t === 'gen' || b.t === 'geo' || b.t === 'melt' ? 1.4 : .8); } cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; }
+  if (on) { // 管線檢視：場景退成灰色，讓管線最亮
+    cx.globalCompositeOperation = 'saturation'; cx.globalAlpha = .85; cx.fillStyle = '#808080'; cx.fillRect(x0, y0, x1 - x0, y1 - y0); cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = .4; cx.fillStyle = '#1b2028'; cx.fillRect(x0, y0, x1 - x0, y1 - y0); cx.globalAlpha = 1;
+    lines(true, t); for (const b of s.b) { const io = BLD[b.t].io; if (!io) continue; place(b.t, b.i, () => { const w = Sim.size(b.t)[0]; [...io].forEach((k, n) => { const ok = Sim.link(s, b, k), x = w / 2 + (n - (io.length - 1) / 2) * .42; box(cx, x - .17, -.17, .34, .34, ok ? LINE[k].col : '#e6decb', .04, .06); if (!ok) { line(cx, .06, '#a8422b', [x - .09, -.09], [x + .09, .09]); line(cx, .06, '#a8422b', [x + .09, -.09], [x - .09, .09]); } }); }); } }
   for (const j of s.j) { const [x, y] = xy(j.i); if (!see(x, y - 2, 3, 3)) continue;
     if (j.k === 'dig') { cx.fillStyle = '#d8cfb01c'; cx.fillRect(x, y, 1, 1); line(cx, .05, '#d8cfb0aa', [x + .3, y + .3], [x + .7, y + .7]); line(cx, .05, '#d8cfb0aa', [x + .7, y + .3], [x + .3, y + .7]); }
     else if (LINE[j.t]) { cx.globalAlpha = .6; dot(cx, x + .5 + OFF[j.t], y + .5 + OFF[j.t], .13, LINE[j.t].col, .04); cx.globalAlpha = 1; } else place(j.t, j.i, h => { cx.globalAlpha = .45; cx.fillStyle = '#9db8bd55'; cx.fillRect(0, 0, Sim.size(j.t)[0], h); ART[j.t](cx, null, 0); cx.globalAlpha = 1; });
@@ -830,10 +898,8 @@ function draw(dt) {
   else if (hov >= 0 && tool === 'build' && pick) { const e = Sim.order(s, 'build', hov, pick, true), [w, h] = Sim.size(pick), [x, y] = xy(hov); if (!LINE[pick]) { cx.globalAlpha = .6; place(pick, hov, () => ART[pick](cx, null, 0)); cx.globalAlpha = 1; } cx.fillStyle = e ? '#a8422b66' : '#8fb08a55'; cx.fillRect(x, y - h + 1, w, h); cx.strokeStyle = e ? '#d8735a' : '#cfe0c0'; cx.lineWidth = .06; cx.strokeRect(x, y - h + 1, w, h); }
   else if (hov >= 0) { const b = Sim.bAt(s, hov), i = b ? b.i : hov, [w, h] = b ? Sim.size(b.t) : [1, 1], [x, y] = xy(i); cx.strokeStyle = '#e6decb99'; cx.lineWidth = .05; cx.strokeRect(x, y - h + 1, w, h); }
   if (sheet && sheet.k === 'cell') { const b = Sim.bAt(s, sheet.i), [w, h] = b ? Sim.size(b.t) : [1, 1], [x, y] = xy(b ? b.i : sheet.i); cx.strokeStyle = '#f3ead5'; cx.lineWidth = .08; cx.strokeRect(x, y - h + 1, w, h); }
-  cx.setTransform(dpr, 0, 0, dpr, 0, 0); if (view === 'none') { cx.globalAlpha = K.light ? .3 : K.dark === null ? .6 : 1; cx.drawImage(vig, 0, 0, vw, vh); cx.globalAlpha = 1; }
-  if (K.px) { Look.quant(lx, low.width, low.height); cx = real; dpr = full; cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(low, 0, 0, low.width * low.n, low.height * low.n); cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-  if (K.grain !== 0) { gp = gp || cx.createPattern(grain, 'repeat'); cx.globalAlpha = K.grain ?? 1; cx.fillStyle = gp; cx.fillRect(0, 0, vw, vh); cx.globalAlpha = 1; }
-  if (z > 20 || compact) { cx.font = '500 13px "Noto Sans TC",sans-serif'; cx.textAlign = 'center'; for (const p of s.p) { if (p.dead) continue; const m = smooth.get(p), bad = p.breath < 50 || p.faint; if (compact && !bad) continue; const X = (m.x + .5 - cam.x) * z + vw / 2, Y = (m.y - .95 - cam.y) * z + vh / 2 - 8, tx = bad ? p.n + '：' + p.say : p.n; cx.lineWidth = 4; cx.strokeStyle = bad ? '#7c2a19' : '#15110ecc'; cx.lineJoin = 'round'; cx.strokeText(tx, X, Y); cx.fillStyle = '#ece4d0'; cx.fillText(tx, X, Y); } }
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); if (view === 'none') { cx.globalAlpha = .6; cx.drawImage(vig, 0, 0, vw, vh); cx.globalAlpha = 1; }
+  if (z > 20 || compact) { cx.font = '500 13px "Noto Sans TC",sans-serif'; cx.textAlign = 'center'; const used = []; for (const p of s.p) { if (p.dead) continue; const m = smooth.get(p), bad = p.breath < 50 || p.faint; if (compact && !bad) continue; const X = (m.x + .5 - cam.x) * z + vw / 2, Y = (m.y - .95 - cam.y) * z + vh / 2 - 8, tx = bad ? p.n + '：' + p.say : p.n; if (used.some(([a, b]) => Math.abs(a - X) < 52 && Math.abs(b - Y) < 15)) continue; used.push([X, Y]); cx.lineWidth = 4; cx.strokeStyle = bad ? '#7c2a19' : '#15110ecc'; cx.lineJoin = 'round'; cx.strokeText(tx, X, Y); cx.fillStyle = '#ece4d0'; cx.fillText(tx, X, Y); } }
   if (stroke && compact && finger) { // 放大鏡：手指擋住的地方顯示在旁邊
     const [fx, fy] = finger, r = 54, X = Math.max(r + 8, Math.min(vw - r - 70, fx)), Y = fy > 180 ? fy - 105 : fy + 105, q = r / 1.5; cx.save(); cx.beginPath(); cx.arc(X, Y, r, 0, TAU); cx.clip(); cx.fillStyle = '#14100e'; cx.fillRect(X - r, Y - r, 2 * r, 2 * r); cx.drawImage(cv, (fx - q) * dpr, (fy - q) * dpr, 2 * q * dpr, 2 * q * dpr, X - r, Y - r, 2 * r, 2 * r); cx.restore(); cx.beginPath(); cx.arc(X, Y, r, 0, TAU); cx.strokeStyle = '#cfc5ab'; cx.lineWidth = 3; cx.stroke(); }
 }
@@ -841,28 +907,52 @@ function draw(dt) {
 /* ---------- 介面 ---------- */
 const put = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; return true; } };
 let held = false; addEventListener('pointerdown', () => held = true, true); for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => setTimeout(() => held = false, 30), true);
-const icons = root => root.querySelectorAll('canvas[data-a]').forEach(c => { const u = 104; c.width = c.height = u; const g = Look.skin(c.getContext('2d'), 'm'), a = c.dataset.a; if (a[0] === '@') { const k = +a.slice(1); g.scale(u, u); g.translate(.47, 2.28); g.scale(1.25, 1.25); man(g, { col: Sim.COLS[k % 6], k, dir: 1, breath: 100, mood: 80, hp: 100 }, 1); } else { const [w, h] = Sim.size(a), m = u / (Math.max(w, h) + .35); g.scale(m, m); g.translate((u / m - w) / 2, (u / m - h) / 2 + .05); ART[a](g, null, 0); } });
+const icons = root => root.querySelectorAll('canvas[data-a]').forEach(c => { const u = 104; c.width = c.height = u; const g = c.getContext('2d'), a = c.dataset.a; if (a[0] === '@') { const k = +a.slice(1); g.scale(u, u); g.translate(.5, 1.95); g.scale(.95, .95); man(g, { k, dir: 1, breath: 100, mood: 80, hp: 100 }, 1); } else { const [w, h] = Sim.size(a), m = u / (Math.max(w, h) + .35); g.scale(m, m); g.translate((u / m - w) / 2, (u / m - h) / 2 + .05); ART[a](g, null, 0); } });
 const toast = m => { const t = $('#toast'); t.textContent = m; t.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.opacity = 0, 1900); };
 const cost = t => Object.entries(BLD[t].cost).map(([k, v]) => RES[k] + ' ' + v).join('、'), pct = v => Math.round(v * 100), num = v => Math.floor(v + 1e-6);
 const about = t => BLD[t].f || { e: '連接發電與用電設備', w: '輸送乾淨的水', d: '把污水送去淨水器', h: '把電解出的氫送去發電' }[t];
 const LOOP = {
-  o: ['氧', '#6f9aa6', '再生設備產出的氧，除以大家吸掉的氧', s => Sim.loop(s, 'o') >= .8 ? '運作良好。' : !s.ran.grow && !s.ran.elec ? '挖來的藻總會用完。蓋培養槽，或用水電解。' : '再生設備產量不夠，檢查它們有沒有水和電。'],
-  w: ['水', '#5f88a8', '淨水器回收的水，除以各設備用掉的水', s => Sim.loop(s, 'w') >= .8 ? '運作良好。' : !s.ran.pure ? '用污水管把馬桶接到淨水器。' : '用水比回收多。電解機最耗水，可以先停用一台，或多蓋一座馬桶。'],
-  f: ['糧', '#7f8f4c', '種植產量除以食量，存糧滿 12 份算達標', s => Sim.loop(s, 'f') >= .8 ? '運作良好。' : '大約三個人要兩個種植箱。淨水器產出的肥料能加速。'],
-  e: ['電', '#b8924a', '人力、氫、地熱發的電，除以用電', s => Sim.loop(s, 'e') >= .8 ? '運作良好。' : '燒煤不算再生。用電解機的氫發電，或蓋到地熱核心旁。']
+  o: ['氧', '#6fc4da', '再生設備產出的氧，除以大家吸掉的氧', s => Sim.loop(s, 'o') >= .8 ? '運作良好。' : !s.ran.grow && !s.ran.elec ? '挖來的藻總會用完。蓋培養槽，或用水電解。' : '再生設備產量不夠，檢查它們有沒有水和電。'],
+  w: ['水', '#5aa6ea', '淨水器回收的水，除以各設備用掉的水', s => Sim.loop(s, 'w') >= .8 ? '運作良好。' : !s.ran.pure ? '用污水管把馬桶接到淨水器。' : '用水比回收多。電解機最耗水，可以先停用一台，或多蓋一座馬桶。'],
+  f: ['糧', '#9abb58', '種植產量除以食量，存糧滿 12 份算達標', s => Sim.loop(s, 'f') >= .8 ? '運作良好。' : '大約三個人要兩個種植箱。淨水器產出的肥料能加速。'],
+  e: ['電', '#e8b53c', '人力、氫、地熱發的電，除以用電', s => Sim.loop(s, 'e') >= .8 ? '運作良好。' : '燒煤不算再生。用電解機的氫發電，或蓋到地熱核心旁。']
 };
 
-const X = '<button class="x" data-x="close" aria-label="關閉">×</button>', C = { b: '#6f9aa6', s: '#8a7aa3', f: '#7f8f4c', m: '#b8924a', h: '#a8422b' };
+const X = '<button class="x" data-x="close" aria-label="關閉">×</button>', C = { b: '#6fc4da', s: '#a892cc', f: '#9abb58', m: '#e8b53c', h: '#e0604a' };
 const nameOf = i => { const b = Sim.bAt(s, i), ls = Object.keys(LINE).filter(q => s.L[q][i]); return Sim.PODC.includes(i) ? '生命艙' : b ? BLD[b.t].n : s.lad[i] ? '梯子' : ls.length && !s.g[i] ? ls.map(q => LINE[q].n).join('＋') : MAT[s.g[i]].n; };
 const state = b => b.run ? '運作中' : b.why || '閒置', fine = b => b.run || !b.why || /待命|可以/.test(b.why);
-const looks = () => `<h3>畫面風格</h3><div class="looks">${Object.entries(Look.ALL).map(([k, v]) => `<button data-look="${k}" class="${Look.id === k ? 'on' : ''}" aria-pressed="${Look.id === k}">${v.n}</button>`).join('')}</div><p>${Look.cur.d}</p>`;
+const PLACE = World.PLACE, goalNow = () => Sim.goals(s)[s.goal], how = small => (s.kind === 'hot' ? HOWHOT : small ? HOW2 : HOW)[s.goal], needKit = () => s.kits > 0 && s.p.some(p => !p.dead && (p.faint || p.breath < 40 || p.food < 8));
+const kitBtn = () => `<button class="${needKit() ? 'new' : 'btn alt'}" data-x="kit">開補給箱，剩 ${s.kits} 個</button>`;
+/* 所有小鎮的狀況：紅點代表有人危險或停電 */
+const trouble = q => q.over ? '基地已停擺' : (Sim.alerts(q).find(a => a.bad) || {}).m || '';
+const towns = () => PLACE.map((q, i) => { const T = w.towns[i], bad = T && trouble(T), b = `<button data-town="${i}" class="${i === w.cur ? 'on' : ''}" aria-pressed="${i === w.cur}" title="${bad || q.d}">${T ? '' : '＋'}${q.n}${bad ? '<i></i>' : ''}</button>`; return i ? `<button data-x="trunk" class="tk ${World.linked(w) && Object.values(w.dir).some(Boolean) ? 'go' : ''} ${sheet && sheet.k === 'trunk' ? 'on' : ''}">幹線</button>` + b : b; }).join('');
+function flowNote(k) {
+  const d = w.dir[k]; if (!d) return ''; const [i, j] = d > 0 ? [0, 1] : [1, 0], a = w.towns[i], b = w.towns[j], A = Sim.link(a, World.port(a), k), B = Sim.link(b, World.port(b), k), r = w.rate[k];
+  if (!A || !B) return PLACE[A ? j : i].n + '的接口還沒接' + LINE[k].n; if (r > .01) return `每秒 ${r.toFixed(2)}`; return A.q <= A.cap * World.TRUNK[k].keep + 1 ? PLACE[i].n + '存量不多，先留著自用' : B.q >= B.cap * .94 ? PLACE[j].n + '已經滿了' : '正在開通';
+}
+function trunkHTML() {
+  const head = `<div class="hd"><h2>兩座小鎮</h2>${X}</div>`, [a, b] = w.towns;
+  if (!b) return head + `<p>熱岩鎮的地熱就在腳下，銅和煤也多，但是一點冰都沒有。你在那裡發電，再從溫帶鎮送水過去，兩邊才能都活下來。</p><p>你看著哪一座，哪一座就逐格計算。另一座會繼續運轉，離開時不會有人死，但可能撐到瀕死。</p><div class="row"><button class="btn" data-town="1">派三個人去熱岩鎮</button></div>`;
+  const card = (T, i) => `<div class="tw"><b>${PLACE[i].n}${i === w.cur ? '（正在看）' : ''}</b><span>${T.p.filter(p => !p.dead).length} 人，餐點 ${num(T.r.food)}</span>${Object.entries(LOOP).map(([k, [n, c]]) => `<span class="mini"><i>${n}</i><span class="bar"><i style="width:${pct(Sim.loop(T, k))}%;background:${c}"></i></span></span>`).join('')}${trouble(T) ? `<em>${trouble(T)}</em>` : ''}</div>`;
+  const no = w.towns.map((T, i) => World.port(T) ? '' : PLACE[i].n).filter(Boolean);
+  const row = k => { const q = T => { const c = Sim.net(T)[k].list.reduce((v, n) => v + n.cap, 0); return c ? `${pct(Sim.total(T, k) / c)}%` : '沒接管線'; }; return `<div class="fl" style="--c:${LINE[k].col}"><b>${LINE[k].n.replace('管', '').replace('電線', '電')}</b><small>${q(a)}</small><span class="seg">${[[-1, '←'], [0, '停'], [1, '→']].map(([d, l]) => `<button data-flow="${k}" data-d="${d}" class="${w.dir[k] === d ? 'on' : ''}" aria-label="${LINE[k].n}${d ? '送往' + PLACE[d > 0 ? 1 : 0].n : '停止'}">${l}</button>`).join('')}</span><small>${q(b)}</small><p>${no.length ? '' : flowNote(k)}</p></div>`; };
+  return head + `<div class="tws">${card(a, 0)}${card(b, 1)}</div>${no.length ? `<p>${no.join('和')}還沒有對外接口，蓋好並接上管線，幹線才會通。</p>${World.port(s) ? '' : '<div class="row"><button class="btn" data-pick="port">在這裡蓋對外接口</button></div>'}` : ''}<h3>幹線往哪邊送</h3>${Object.keys(World.TRUNK).map(row).join('')}`;
+}
+const span = g => { const m = Math.round(g * .6), h = m / 60 | 0; return (h ? h + ' 小時' : '') + (m % 60 || !h ? (h ? ' ' : '') + m % 60 + ' 分' : ''); };
+function reportHTML() {
+  const L = [['o', '氧', 1e-3, ' kg'], ['w', '水', 1, ''], ['e', '電', 1, ''], ['food', '餐點', 1, ''], ['algae', '藻', 1, ''], ['ice', '冰', 1, '']], f = (v, k) => (v * k).toFixed(k < 1 ? 1 : 0);
+  return `<div class="hd"><h2>交班報告</h2>${X}</div><p>你離開了 ${report.real}，基地過了 ${(report.sec / DAY).toFixed(1)} 天${report.cap ? '（最多算 24 小時）' : ''}。</p>${report.towns.map((q, i) => q ? `<h3>${PLACE[i].n}</h3>${q.weak.length ? `<p class="wk">${q.weak.join('、')}快撐不住了。${i === w.cur ? '現在就要處理，不然 90 秒內會死。' : '你切過去之後有 90 秒可以救。'}</p>${i === w.cur && s.kits ? `<div class="row">${kitBtn()}</div>` : ''}` : ''}<div class="rp">${L.filter(([k]) => q.a[k] >= 1 || q.b[k] >= 1).map(([k, n, m, u]) => { const x = q.a[k], y = q.b[k], up = (y - x) * m; return `<span>${n}</span><span>${f(x, m)} → <b>${f(y, m)}${u}</b></span><i class="${up < -.5 ? 'dn' : up > .5 ? 'up' : ''}">${up < -.5 ? '減少' : up > .5 ? '增加' : '持平'}</i>`; }).join('')}</div>` : '').join('')}${report.gift ? '<p>今天的補給送到了，每座小鎮多一個補給箱。</p>' : ''}<div class="row"><button class="btn" data-x="close">知道了</button></div>`;
+}
+const slots = () => demo ? '<button class="btn alt" data-x="mine">回到我的存檔</button>' : '<button class="btn alt" data-x="demo">看兩座蓋好的小鎮</button>';
 function sheetHTML() {
   const k = sheet.k;
+  if (k === 'trunk') return trunkHTML(); if (k === 'report') return report ? reportHTML() : '';
+  if (k === 'hello') return `<div class="hd"><h2>地底一口氣</h2>${X}</div><p>三個人掉進地底，只剩生命艙裡的一點氧。接好電、水、氧氣和食物，讓他們活下去。</p><div class="row"><button class="btn" data-x="close">從頭開始</button><button class="btn alt" data-x="demo">先看兩座蓋好的小鎮</button></div>`;
   if (k === 'loop') return `<div class="hd"><h2>四個循環</h2>${X}</div><p>最近一分鐘的自給率。四條都到 80% 並維持一天，基地就能自給自足。</p>${Object.entries(LOOP).map(([f, [n, c, d, tip]]) => `<div style="display:flex;justify-content:space-between;margin-top:12px"><b>${n}</b><b>${pct(Sim.loop(s, f))}%</b></div><span class="bar"><i style="width:${pct(Sim.loop(s, f))}%;background:${c}"></i></span><p>${d}。${tip(s)}</p>`).join('')}`;
-  if (k === 'goal') { const g = GOALS[s.goal]; return `<div class="hd"><h2>${g ? g.t : '基地已經自給自足'}</h2>${X}</div><p>${g ? HOW2[s.goal] : '可以繼續擴建，或挖到最深處利用地熱核心。'}</p>`; }
-  if (k === 'crew') return `<div class="hd"><h2>人員</h2>${X}</div>${s.p.map((p, i) => `<button class="who" data-man="${i}" style="opacity:${p.dead ? .4 : 1}"><canvas data-a="@${p.k}"></canvas><span><b>${p.n}</b> <small>${p.dead ? '已離開' : p.say}</small>${p.pt && !p.dead ? '<em>可加點</em>' : ''}<span class="bar"><i style="width:${Math.ceil(Math.min(p.breath, p.hp) / 5) * 5}%;background:${C.b}"></i></span></span></button>`).join('')}`;
-  if (k === 'menu' && compact) return `<div class="hd"><h2>精簡模式</h2>${X}</div><p>單指移動畫面，兩指縮放。點設備看狀態。</p><div class="kv">${Object.entries(RES).map(([q, n]) => `<span>${n} ${num(s.r[q])}</span>`).join('')}</div>${looks()}<div class="row"><button class="btn" data-x="mode">切換到全模式</button>${sheet.sure ? '<button class="btn red" data-x="new">確定，放棄這個基地</button>' : '<button class="btn alt" data-x="sure">重新開始</button>'}</div>`;
-  if (k === 'menu') return `<div class="hd"><h2>操作</h2>${X}</div><div class="st" style="grid-template-columns:auto 1fr">${[['左鍵', '選取、拖出範圍或管線'], ['右鍵', '拖曳移動，點一下取消工具'], ['滾輪', '縮放'], ['WASD', '移動畫面'], ['F／C', '挖掘／取消'], ['1–5', '建造分類'], ['Z X V B', '切換檢視'], ['空白鍵', '暫停'], ['H', '回到生命艙'], ['觸控', '單指依工具操作，兩指縮放']].map(([a, b]) => `<b style="text-align:left">${a}</b><span>${b}</span>`).join('')}</div>${looks()}<div class="row"><button class="btn" data-x="mode">切換到精簡模式</button>${sheet.sure ? '<button class="btn red" data-x="new">確定，放棄這個基地</button><button class="btn alt" data-x="keep">繼續玩</button>' : '<button class="btn alt" data-x="sure">重新開始</button>'}</div>`;
+  if (k === 'goal') { const g = goalNow(); return `<div class="hd"><h2>${g ? g.t : '基地已經自給自足'}</h2>${X}</div><p>${g ? how(1) : '可以繼續擴建，或到另一座小鎮幫忙。'}</p>`; }
+  if (k === 'crew') return `<div class="hd"><h2>人員</h2>${X}</div>${s.p.map((p, i) => `<button class="who" data-man="${i}" style="opacity:${p.dead ? .4 : 1}"><canvas data-a="@${p.k}"></canvas><span><b>${p.n}</b> <small>${p.dead ? '已離開' : p.say}</small>${p.pt && !p.dead ? '<em>可加點</em>' : ''}<span class="bar"><i style="width:${Math.ceil(Math.min(p.breath, p.hp) / 5) * 5}%;background:${C.b}"></i></span></span></button>`).join('')}<div class="row">${kitBtn()}</div>`;
+  if (k === 'menu' && compact) return `<div class="hd"><h2>精簡模式</h2>${X}</div><p>單指移動畫面，兩指縮放。點設備看狀態。</p><div class="kv">${Object.entries(RES).map(([q, n]) => `<span>${n} ${num(s.r[q])}</span>`).join('')}</div><div class="row">${slots()}<button class="btn" data-x="mode">切換到全模式</button>${sheet.sure ? '<button class="btn red" data-x="new">確定，兩座小鎮都重來</button>' : '<button class="btn alt" data-x="sure">重新開始</button>'}</div>`;
+  if (k === 'menu') return `<div class="hd"><h2>操作</h2>${X}</div><div class="st" style="grid-template-columns:auto 1fr">${[['左鍵', '選取、拖出範圍或管線'], ['右鍵', '拖曳移動，點一下取消工具'], ['滾輪', '縮放'], ['WASD', '移動畫面'], ['F／C', '挖掘／取消'], ['1–5', '建造分類'], ['Z X V B', '切換檢視'], ['空白鍵', '暫停'], ['H', '回到生命艙'], ['觸控', '單指依工具操作，兩指縮放']].map(([a, b]) => `<b style="text-align:left">${a}</b><span>${b}</span>`).join('')}</div><div class="row">${kitBtn()}${slots()}<button class="btn" data-x="mode">切換到精簡模式</button>${sheet.sure ? '<button class="btn red" data-x="new">確定，兩座小鎮都重來</button><button class="btn alt" data-x="keep">繼續玩</button>' : '<button class="btn alt" data-x="sure">重新開始</button>'}</div>`;
   if (k === 'offer' && s.offer) return `<div class="hd"><h2>有三個人想加入</h2>${X}</div><p>多一個人就多一份消耗。</p>${s.offer.map((o, i) => `<div style="display:flex;align-items:center;gap:10px;margin-top:6px"><b style="width:44px">${o.n}</b><span style="flex:1">${Object.entries(o.sk).map(([a, b]) => SK[a] + ' ' + b).join('、')}</span><button class="btn" data-hire="${i}">收留</button></div>`).join('')}<div class="row"><button class="btn alt" data-hire="-1">這次都不收</button></div>`;
   if (k === 'man') { const p = s.p[sheet.i]; if (!p) return ''; return `<div class="hd"><h2>${p.n}　${p.lv} 級</h2>${X}</div>${p.dead ? '<p>已經離開了。</p>' : `<p>${p.say || '待命'}，所在位置 ${Math.round(s.T[p.i])}°C</p><div class="st">${[['呼吸', p.breath, C.b], ['體力', p.stam, C.s], ['飽足', p.food, C.f], ['心情', p.mood, C.m], ['健康', p.hp, C.h]].map(([n, v, c]) => `<span>${n}</span><span class="bar"><i style="width:${num(v)}%;background:${c}"></i></span><b>${num(v)}</b>`).join('')}</div><b>優先做</b><div class="row" style="margin-top:4px">${[['any', '都可以'], ['dig', '挖掘'], ['build', '建造']].map(([a, n]) => `<button class="btn ${p.role === a ? '' : 'alt'}" data-role="${a}">${n}</button>`).join('')}</div><div style="margin-top:12px"><b>${p.pt ? `技能，有 ${p.pt} 點可以加` : '技能，做事就會升級'}</b></div><div class="row" style="margin-top:4px">${Object.entries(SK).map(([a, n]) => p.pt ? `<button class="btn" data-sk="${a}">${n} ${p.sk[a]} ＋</button>` : `<span class="tag">${n} ${p.sk[a]}</span>`).join('')}</div>`}`; }
   if (k === 'cell') { const i = sheet.i, b = Sim.bAt(s, i), ls = Object.keys(LINE).filter(q => s.L[q][i]), j = s.j.filter(q => q.i === i || q.k === 'build' && !LINE[q.t] && Sim.foot(q.t, q.i).includes(i)), io = b && BLD[b.t].io || '';
@@ -877,14 +967,14 @@ function hoverCard() {
 }
 function ui(force) {
   document.body.classList.toggle('compact', compact); if (compact) return uiSmall(force);
-  const day = Math.floor(s.t / DAY) + 1; put($('#day'), `第 ${day} 天`); $('#clock i').style.width = s.t % DAY / DAY * 100 + '%';
+  const day = Math.floor(s.t / DAY) + 1; put($('#day'), `第 ${day} 天`); if (!held || force) put($('#town'), towns()); $('#clock i').style.width = s.t % DAY / DAY * 100 + '%';
   put($('#spd'), [[0, 'Ⅱ', '暫停'], [1, '1×', '一倍速'], [2, '2×', '兩倍速'], [4, '4×', '四倍速']].map(([v, l, a]) => `<button data-spd="${v}" aria-label="${a}" class="${speed === v ? 'on' : ''}">${l}</button>`).join('') + '<button data-x="menu" aria-label="操作說明">？</button>');
   put($('#res'), Object.entries(RES).map(([k, n]) => `<span class="${(k === 'food' && s.r.food < 2) || (k === 'algae' && s.r.algae < 5) ? 'low' : ''}">${n}<b>${num(s.r[k])}</b></span>`).join(''));
   put($('#loop'), Object.entries(LOOP).map(([k, [n, c]]) => { const v = pct(Sim.loop(s, k)); return `<span><span>${n}<b>${v}%</b></span><span class="bar"><i style="width:${v}%;background:${c}"></i></span></span>`; }).join(''));
-  const g = GOALS[s.goal]; put($('#goal'), g ? `<small><span>目前目標</span><span>${Math.min(g.need, g.v(s))}/${g.need}</span></small><h2>${g.t}</h2><p>${HOW[s.goal]}</p>` : '<h2>基地已經自給自足</h2><p>可以繼續擴建，或挖到最深處利用地熱核心。</p>');
+  const g = goalNow(); put($('#goal'), g ? `<small><span>目前目標</span><span>${Math.min(g.need, g.v(s))}/${g.need}</span></small><h2>${g.t}</h2><p>${how()}</p>` : '<h2>基地已經自給自足</h2><p>可以繼續擴建，或到另一座小鎮幫忙。</p>');
   if (sheet && sheet.k === 'offer' && !s.offer) sheet = null;
   if (!held || force) {
-    put($('#al'), (s.offer ? '<button class="new" data-x="offer">有人想加入</button>' : '') + Sim.alerts(s).slice(0, 4).map(a => `<button data-go="${a.i}" class="${a.bad ? 'bad' : ''}">${a.m}</button>`).join(''));
+    put($('#al'), (needKit() ? kitBtn() : '') + (s.offer ? '<button class="new" data-x="offer">有人想加入</button>' : '') + Sim.alerts(s).slice(0, 4).map(a => `<button data-go="${a.i}" class="${a.bad ? 'bad' : ''}">${a.m}${left(a)}</button>`).join(''));
     if (put($('#crew'), s.p.map((p, i) => `<button class="pan ${sheet && sheet.k === 'man' && sheet.i === i ? 'on' : ''}" data-man="${i}" style="opacity:${p.dead ? .4 : 1}" aria-label="${p.n}"><canvas data-a="@${p.k}"></canvas><span class="t">${p.pt && !p.dead ? '<em>可加點</em>' : ''}<b>${p.n}</b><small>${p.dead ? '' : p.say}</small></span><span class="bars">${[[p.breath, C.b], [p.hp, C.h]].map(([v, c]) => `<span class="bar"><i style="width:${Math.ceil(v / 5) * 5}%;background:${c}"></i></span>`).join('')}</span></button>`).join(''))) icons($('#crew'));
     const sh = $('#sheet'); sh.hidden = !sheet; if (sheet && put(sh, sheetHTML())) icons(sh);
   }
@@ -896,30 +986,30 @@ function ui(force) {
   ending(day);
 }
 function ending(day) {
-  if ((s.over || s.won) && !endSeen) { endSeen = true; $('#end').hidden = false; $('#end').innerHTML = `<div class="pan"><h1>${s.over ? '最後一口氣' : '四環閉合'}</h1><p>${s.over ? `基地撐到第 ${day} 天。通常是氧或電先斷，下次早點接好製氧機。` : `第 ${day} 天，基地能自給自足了。還有 ${s.p.filter(p => !p.dead).length} 個人在這裡生活。`}</p><div class="row">${s.over ? '' : '<button class="btn" data-x="on">繼續經營</button>'}<button class="btn ${s.over ? '' : 'alt'}" data-x="new">開新基地</button></div></div>`; }
+  if ((s.over || s.won) && !endSeen) { endSeen = true; const other = w.towns.findIndex((q, i) => q && i !== w.cur && !q.over); $('#end').hidden = false; $('#end').innerHTML = `<div class="pan"><h1>${s.over ? '最後一口氣' : '四環閉合'}</h1><p>${s.over ? `${PLACE[w.cur].n}撐到第 ${day} 天。通常是氧或電先斷，下次早點接好製氧機。` : `第 ${day} 天，${PLACE[w.cur].n}能自給自足了。還有 ${s.p.filter(p => !p.dead).length} 個人在這裡生活。`}</p><div class="row">${s.over ? '<button class="btn" data-x="again">重建這座小鎮</button>' + (other >= 0 ? `<button class="btn alt" data-town="${other}">回${PLACE[other].n}</button>` : '') : '<button class="btn" data-x="on">繼續經營</button>'}</div></div>`; }
 }
 /* 精簡模式：同一套模擬，只留最急的事和四個動作 */
-const AL = () => Sim.alerts(s);
+const AL = () => Sim.alerts(s), left = a => a.left === undefined ? '' : `，剩 ${Math.max(0, Math.ceil(a.left))} 秒`;
 function uiSmall(force) {
-  const day = Math.floor(s.t / DAY) + 1; put($('#day'), `第 ${day} 天`);
+  const day = Math.floor(s.t / DAY) + 1; put($('#day'), `第 ${day} 天`); if (!held || force) put($('#town'), towns());
   put($('#spd'), `<button data-spd="${speed ? 0 : 1}" class="${speed ? '' : 'on'}" aria-label="${speed ? '暫停' : '開始'}">${speed ? 'Ⅱ' : '▶'}</button><button data-spd="${speed === 1 ? 2 : speed === 2 ? 4 : 1}" aria-label="速度">${speed || 1}×</button>`);
   put($('#loop'), Object.entries(LOOP).map(([k, [n, c]]) => { const v = pct(Sim.loop(s, k)); return `<span><span>${n}<b>${v}</b></span><span class="bar"><i style="width:${v}%;background:${c}"></i></span></span>`; }).join(''));
-  const g = GOALS[s.goal]; put($('#goal'), g ? `<b>${g.t}</b><small>${Math.min(g.need, g.v(s))}/${g.need}</small>` : '<b>基地已經自給自足</b>');
+  const g = goalNow(); put($('#goal'), g ? `<b>${g.t}</b><small>${Math.min(g.need, g.v(s))}/${g.need}</small>` : '<b>基地已經自給自足</b>');
   if (sheet && sheet.k === 'offer' && !s.offer) sheet = null;
   if (!held || force) {
-    const a = AL(), top = a.find(q => q.bad) || a[0]; put($('#al'), (s.offer ? '<button class="new" data-x="offer">有人想加入</button>' : '') + (top ? `<button data-go="${top.i}" class="${top.bad ? 'bad' : ''}">${top.m}</button>` : ''));
+    const a = AL(), top = a.find(q => q.bad) || a[0]; put($('#al'), (needKit() ? kitBtn() : '') + (s.offer ? '<button class="new" data-x="offer">有人想加入</button>' : '') + (top ? `<button data-go="${top.i}" class="${top.bad ? 'bad' : ''}">${top.m}${left(top)}</button>` : ''));
     const sh = $('#sheet'); sh.hidden = !sheet; if (sheet && put(sh, sheetHTML())) icons(sh);
   }
   const pts = s.p.some(p => p.pt && !p.dead); put($('#crew'), `<button class="pan ${pts ? 'pt' : ''}" data-x="crew">人員</button><button class="pan" data-view="${{ none: 'gas', gas: 'heat', heat: 'none', pipe: 'none' }[view]}">${{ none: '一般', gas: '氣體', heat: '溫度', pipe: '管線' }[view]}</button><button class="pan" data-x="menu">選單</button>`);
   const pipe = tool === 'build' && LINE[pick]; put($('#tool'), [['dig', '挖掘', tool === 'dig'], ['build', '建造', tab >= 0 || tool === 'build' && pick && !pipe], ['pipe', '管線', pipe], ['undo', '復原', false]].map(([k, n, on]) => `<button data-c="${k}" class="${on ? 'on' : ''}" ${k === 'undo' && !batch.length ? 'style="opacity:.4"' : ''}>${n}</button>`).join(''));
-  const m = $('#menu'); m.hidden = tab < 0; if (tab >= 0 && put(m, `<div class="cats">${TABS.map((n, i) => i === 1 ? '' : `<button data-tab="${i}" class="${tab === i ? 'on' : ''}">${n}</button>`).join('')}</div><div class="cards">${Object.keys(BLD).filter(t => (t === 'tank' ? 4 : BLD[t].tab) === tab && !LINE[t]).map(t => `<button data-pick="${t}" class="${Sim.afford(s, t) ? '' : 'no'}"><canvas data-a="${t}"></canvas><b>${BLD[t].n}</b><small>${cost(t)}</small></button>`).join('')}</div>`)) icons(m);
+  const m = $('#menu'); m.hidden = tab < 0; if (tab >= 0 && put(m, `<div class="cats">${TABS.map((n, i) => i === 1 ? '' : `<button data-tab="${i}" class="${tab === i ? 'on' : ''}">${n}</button>`).join('')}</div><div class="cards">${Object.keys(BLD).filter(t => (t === 'tank' ? 4 : t === 'port' ? 0 : BLD[t].tab) === tab && !LINE[t]).map(t => `<button data-pick="${t}" class="${Sim.afford(s, t) ? '' : 'no'}"><canvas data-a="${t}"></canvas><b>${BLD[t].n}</b><small>${cost(t)}</small></button>`).join('')}</div>`)) icons(m);
   let h = ''; if (ghost) { const e = Sim.order(s, 'build', ghost.i, ghost.t, true); h = `<span><b>${BLD[ghost.t].n}</b>${e || about(ghost.t)}</span><button class="btn alt" data-x="drop">放棄</button><button class="btn" data-x="ok" ${e ? 'style="opacity:.4"' : ''}>蓋在這裡</button>`; }
   else if (pipe) h = Object.keys(LINE).map(k => `<button class="btn kind ${k === pick ? 'on' : ''}" style="--c:${LINE[k].col}" data-pick="${k}">${LINE[k].n}</button>`).join('') + '<button class="btn alt" data-x="done">完成</button>';
   else if (tool === 'dig') h = '<span>拖出要挖的範圍，兩指移動畫面</span><button class="btn alt" data-x="done">完成</button>'; else if (tool === 'build' && pick) h = `<span><b>${BLD[pick].n}</b>用手指拖出一條線</span><button class="btn alt" data-x="done">完成</button>`;
   put($('#hint'), h); $('#hint').style.display = h && tab < 0 ? '' : 'none'; ending(day);
 }
 const danger = () => { // 危險持續幾秒才自動暫停，剛蓋好還沒供電的設備不算
-  const now = new Set(); for (const a of AL()) if (a.bad) { now.add(a.m); const q = seen[a.m] = seen[a.m] || { from: s.t }; if (compact && speed && !q.told && s.t - q.from > (a.m === '設備沒電' ? 15 : 1)) { q.told = true; speed = 0; toast(a.m + '，已自動暫停'); ui(true); } }
+  const now = new Set(); for (const a of AL()) if (a.bad) { now.add(a.m); const q = seen[a.m] = seen[a.m] || { from: s.t }; if (compact && speed && !q.told && !s.p.some(p => p.lim && p.faint && !p.dead) && s.t - q.from > (a.m === '設備沒電' ? 15 : 1)) { q.told = true; speed = 0; toast(a.m + '，已自動暫停'); ui(true); } }
   for (const m in seen) if (!now.has(m) && s.t - (seen[m].gone = seen[m].gone || s.t) > 20) delete seen[m]; else if (now.has(m)) seen[m].gone = 0;
 };
 /* 離手指最近、可以接這種管線的東西：設備、既有管線或藍圖 */
@@ -940,9 +1030,7 @@ function route(a, b, k) {
 function snapGhost(x, y, r) { const [w, h] = Sim.size(ghost.t); let best = -1, bd = r; for (let i = 0; i < N; i++) { const [a, b] = xy(i), d = Math.hypot(a + w / 2 - x, b + 1 - h / 2 - y); if (d < bd && !Sim.order(s, 'build', i, ghost.t, true)) { bd = d; best = i; } } if (best < 0) { const a = Math.round(x - w / 2), b = Math.round(y + h / 2 - 1); if (a >= 0 && b >= 0 && a < W && b < H) best = b * W + a; } if (best >= 0) ghost.i = best; }
 const batching = f => { const id = s.id; f(); const n = s.j.filter(j => j.id >= id).map(j => j.id); if (n.length) { batch.push(n); if (batch.length > 20) batch.shift(); } return n.length; };
 function undo() { while (batch.length) { const q = new Set(batch.pop()), L = s.j.filter(j => q.has(j.id)); if (L.length) { s.j = s.j.filter(j => !q.has(j.id)); s.p.forEach(p => { if (p.act && p.act.job && q.has(p.act.job.id)) p.act = p.path = null; }); return toast('已收回 ' + L.length + ' 個指令'); } } toast('沒有可以收回的指令'); }
-function setMode(v) { compact = v; try { localStorage.setItem(MODE, v ? 'small' : 'full'); } catch { } for (const q of ['#day', '#spd', '#loop', '#goal', '#al', '#crew', '#tool', '#menu', '#hint', '#sheet']) $(q)._h = null; $('#hint').style.display = ''; ghost = null; sheet = null; setTool('look'); ui(true); }
-const LOOK = 'deep-breath-look';
-function setLook(v) { Look.set(v); try { localStorage.setItem(LOOK, Look.id); } catch { } Ground.reset(); Ground.update(s); light(); for (const q of document.querySelectorAll('#crew,#menu,#sheet')) q._h = null; ui(true); }
+function setMode(v) { compact = v; try { localStorage.setItem(MODE, v ? 'small' : 'full'); } catch { } for (const q of ['#day', '#spd', '#loop', '#goal', '#al', '#crew', '#tool', '#menu', '#hint', '#sheet', '#town']) $(q)._h = null; $('#hint').style.display = ''; ghost = null; sheet = null; setTool('look'); ui(true); }
 function setTool(t) { ghost = null; tool = t; tab = -1; if (t !== 'build') { pick = null; if (view === 'pipe') view = 'none'; } if (t !== 'look') sheet = null; }
 function setTab(i) { tab = tab === i ? -1 : i; if (tab >= 0) { tool = 'build'; pick = null; } else if (!pick) tool = 'look'; }
 function setView(v) { view = v; air(); }
@@ -954,7 +1042,10 @@ document.body.addEventListener('click', e => {
     if (d.tab) { tab = +d.tab; ui(true); return; } if (x === 'done' || x === 'drop') setTool('look'); if (x === 'crew') { sheet = sheet && sheet.k === 'crew' ? null : { k: 'crew' }; } if (b.id === 'goal') sheet = sheet && sheet.k === 'goal' ? null : { k: 'goal' };
     if (x === 'ok') { const e = Sim.order(s, 'build', ghost.i, ghost.t, true); if (e) { toast(e); return; } const t = ghost.t, io = BLD[t].any ? '' : BLD[t].io || ''; batching(() => Sim.order(s, 'build', ghost.i, t)); toast(Sim.afford(s, t) ? BLD[t].n + '已排入' : '已排入，材料夠了就會蓋'); setTool('look'); if (io) { tool = 'build'; pick = io[0]; setView('pipe'); } ui(true); return; }
   }
-  if (d.look) { setLook(d.look); return; }
+  if (d.town) { $('#end').hidden = true; visit(+d.town); return; } if (d.flow) w.dir[d.flow] = +d.d;
+  if (x === 'trunk') { if (tool !== 'look') setTool('look'); tab = -1; sheet = sheet && sheet.k === 'trunk' ? null : { k: 'trunk' }; } if (x === 'kit') { if (Sim.kit(s)) toast('補給箱打開了，每個人都喘過氣來'); else toast('補給箱用完了，明天會再送來'); }
+  if (x === 'demo' || x === 'mine') { store(); demo = x === 'demo'; try { localStorage.setItem(SLOT, demo ? 'demo' : ''); } catch { } open(); return; }
+  if (x === 'again') { $('#end').hidden = true; w.towns[w.cur] = Sim.create(Date.now() % 99991, PLACE[w.cur].kind); enter(); store(); return; }
   if (x === 'mode') { setMode(!compact); return; }
   if (d.spd) speed = +d.spd; if (b.id === 'loop') sheet = sheet && sheet.k === 'loop' ? null : { k: 'loop' }; if (d.view) setView(d.view);
   if (d.tool) setTool(tool === d.tool ? 'look' : d.tool); if (d.tab) setTab(+d.tab);
@@ -965,7 +1056,7 @@ document.body.addEventListener('click', e => {
   if (x === 'close') sheet = null; if (x === 'offer') sheet = { k: 'offer' }; if (x === 'menu') sheet = sheet && sheet.k === 'menu' ? null : { k: 'menu' };
   if (x === 'onoff') { const q = Sim.bAt(s, sheet.i); q.on = !q.on; } if (x === 'cancel') Sim.order(s, 'cancel', sheet.i);
   if (x === 'sure') sheet.sure = 1; if (x === 'keep') sheet.sure = 0; if (x === 'on') $('#end').hidden = true;
-  if (x === 'new') { $('#end').hidden = true; start(Sim.create(Date.now() % 99991)); store(); }
+  if (x === 'new') { $('#end').hidden = true; start(demo ? World.demo() : World.create(Date.now() % 99991)); store(); }
   held = false; b.blur(); ui(true);
 });
 function focus(i) { const [x, y] = xy(i); cam.x = x + .5; cam.y = y; clamp(); }
@@ -1023,22 +1114,39 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
 
 /* ---------- 存檔與主迴圈 ---------- */
-const snap = () => ({ game: Sim.save(s), cam: { ...cam }, speed });
-function store() { try { localStorage.setItem(KEY, JSON.stringify(snap())); } catch { } }
-function start(g, c) { s = g; ghost = null; batch = []; seen = {}; endSeen = !!g.won; sheet = null; tab = -1; tool = 'look'; pick = null; view = 'none'; cam = c || { x: 32.5, y: 22, z: Math.max(24, Math.min(46, vw / 36)) }; Ground.reset(); Ground.update(s); clamp(); air(); light(); ui(true); }
+const snap = () => { cams[w.cur] = { ...cam }; return { world: World.save(w), cams, speed, at: Date.now() }; }, slot = () => demo ? KEY + '-demo' : KEY, today = () => new Date().toLocaleDateString('sv');
+function store() { if (busy || !w) return; try { localStorage.setItem(slot(), JSON.stringify(snap())); } catch { } }
+/* 換到目前小鎮的畫面 */
+function enter() { s = World.here(w); ghost = null; batch = []; seen = {}; endSeen = !!s.won; sheet = null; tab = -1; tool = 'look'; pick = null; view = 'none'; stroke = null; acc = 0; cam = cams[w.cur] || { x: 32.5, y: 22, z: Math.max(24, Math.min(46, vw / 36)) }; Ground = grounds[w.cur] = grounds[w.cur] || makeGround(); Ground.update(s); clamp(); air(); light(); ui(true); }
+function start(v, c) { w = v; cams = c || []; enter(); }
+function visit(i) { if (i === w.cur) return; cams[w.cur] = { ...cam }; const first = !w.towns[i]; World.go(w, i); enter(); store(); toast(first ? '三個人抵達熱岩鎮' : PLACE[i].n); }
+/* 離開的時間：真實 1 小時算遊戲 1 天，兩座小鎮都照同一套規則補算 */
+function settle(ms) {
+  const sec = ms / 36e3, live = w.towns.some(q => q && q.b.length && !q.over), gift = World.daily(w, today()); report = null; if (!(sec >= 1) || !live) { if (gift) toast('今天的補給送到了'); return; }
+  const run = () => { const q = World.away(w, sec); busy = false; seen = {}; if (sec >= 15) { report = { ...q, real: span(sec), cap: sec > World.CAP, gift }; sheet = { k: 'report' }; } Ground.update(s); air(); light(); ui(true); store(); };
+  if (sec < 60) return run(); busy = true; toast('正在算你離開時發生的事'); setTimeout(run, 60);
+}
+function open(d) {
+  let q = d && (d.world || d.game) ? d : null; if (!q) try { q = JSON.parse(localStorage.getItem(slot())) || !demo && JSON.parse(localStorage.getItem(OLD)); } catch { }
+  let v = q && World.load(q.world); if (!v && q && q.game) { const g = Sim.load(q.game); v = g && World.make([g, null]); if (v && q.cam) q.cams = [q.cam]; }
+  start(v || (demo ? World.demo() : World.create(7)), v && q.cams); speed = v ? q.speed ?? 1 : 1; if (!v && !demo) sheet = { k: 'hello' }; settle(v && q.at ? Date.now() - q.at : 0); ui(true);
+}
 function size() { vw = innerWidth; vh = innerHeight; const d = Math.min(2, devicePixelRatio || 1); cv.width = vw * d; cv.height = vh * d; if (s) clamp(); }
-addEventListener('resize', size); addEventListener('visibilitychange', () => document.hidden && store());
+addEventListener('resize', size); let gone = 0; addEventListener('visibilitychange', () => { if (document.hidden) { store(); gone = Date.now(); } else if (gone) { const ms = Date.now() - gone; gone = 0; settle(ms); } });
 let last = 0, acc = 0, uiT = 0, svT = 0;
 function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; clock2 += dt; const plan = compact && (stroke || ghost); if (speed) clock += dt;
   if (keys.size) { const v = 16 * dt * 34 / cam.z, on = (...a) => a.some(k => keys.has(k)); cam.x += v * (on('d', 'arrowright') - on('a', 'arrowleft')); cam.y += v * (on('s', 'arrowdown') - on('w', 'arrowup')); clamp(); }
-  if (speed && !s.over && !plan) { acc = Math.min(1.2, acc + dt * speed); while (acc >= .1) { Sim.step(s); acc -= .1; } }
+  if (speed && !busy && !s.over && !plan) { acc = Math.min(1.2, acc + dt * speed); while (acc >= .1) { World.step(w); acc -= .1; } }
   uiT += dt; svT += dt; if (uiT > .2) { uiT = 0; Ground.update(s); air(); light(); ui(); danger(); } if (svT > 6) { svT = 0; store(); }
   hoverCard(); draw(dt); requestAnimationFrame(frame);
 }
-function boot(d) { size(); try { Look.set(new URLSearchParams(location.search).get('look') || localStorage.getItem(LOOK)); } catch { Look.set('ink'); } let m = ''; try { m = localStorage.getItem(MODE); } catch { } compact = m ? m === 'small' : Math.min(vw, vh) < 560 && matchMedia('(pointer:coarse)').matches || vw < 560; let q = d && d.game ? d : null; if (!q) try { q = JSON.parse(localStorage.getItem(KEY)); } catch { } const g = q && Sim.load(q.game); start(g || Sim.create(7), g && q.cam); if (g) speed = q.speed ?? 1; requestAnimationFrame(frame); }
+function boot(d) {
+  size(); let m = ''; try { m = localStorage.getItem(MODE); demo = localStorage.getItem(SLOT) === 'demo'; } catch { } if (new URLSearchParams(location.search).has('demo')) demo = true;
+  compact = m ? m === 'small' : Math.min(vw, vh) < 560 && matchMedia('(pointer:coarse)').matches || vw < 560; open(d); requestAnimationFrame(frame);
+}
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(snap); if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
-window.__game = { look: setLook, draw, get s() { return s; }, set s(v) { start(v); }, get cam() { return cam; }, get mode() { return [compact, tool, pick, speed, ghost]; }, cell: i => { const [x, y] = xy(i); return [(x + .5 - cam.x) * cam.z + vw / 2, (y + .5 - cam.y) * cam.z + vh / 2]; } };
+window.__game = { draw, settle, get w() { return w; }, set w(v) { start(v); }, get s() { return s; }, set s(v) { start(World.make([v, null])); }, get cam() { return cam; }, get mode() { return [compact, tool, pick, speed, ghost]; }, cell: i => { const [x, y] = xy(i); return [(x + .5 - cam.x) * cam.z + vw / 2, (y + .5 - cam.y) * cam.z + vh / 2]; } };
 }
 
 </script>
