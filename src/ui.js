@@ -1,0 +1,294 @@
+{
+const { W, H, N, DAY, MAT, RES, BLD, LINE, TABS, SK, GOALS, POD, xy } = Sim, $ = q => document.querySelector(q), KEY = 'deep-breath-3';
+const HOW = [
+  '按 F 選挖掘，在地圖上拖出一個框。左邊的藻團、右邊的銅礦都先挖一點。',
+  '按 3 選手搖發電機，按 4 選藻製氧機，放在地板上。再按 2 選電線，拖過兩台設備。',
+  '按 1 選床。體力低的人會自己去睡。',
+  '床下方的岩層裡有冰。用梯子往下挖，再蓋融冰機，接上電線和水管。',
+  '種植箱要接水管。成熟後會有人自動收成。',
+  '馬桶要接水管和污水管。污水管接到淨水器，淨水器再接回原本的水管。',
+  '培養槽吃二氧化碳，適合放在低處。電解製氧機要多接一條氫氣管，氫可以拿去發電。',
+  '點右上角四條自給率，能看到每一環缺什麼。'
+];
+const HOW2 = [
+  '點「挖掘」，用手指拖出一個框。左邊的藻團、右邊的銅礦都先挖一點。',
+  '點「建造」，在發電選手搖發電機，在生命選藻製氧機。放好後點「管線」選電線，從一台拖到另一台。',
+  '點「建造」，在基礎裡選床。體力低的人會自己去睡。',
+  '床下方的岩層裡有冰。用梯子往下挖，再蓋融冰機，接上電線和水管。',
+  '從融冰機拖水管到種植箱。成熟後會有人自動收成。',
+  '從馬桶拖污水管到淨水器，再把淨水器的水管接回原本的水管。',
+  '培養槽吃二氧化碳，適合放在低處。電解製氧機的氫氣管可以接到氫發電機。',
+  '點上方四條自給率，能看到每一環缺什麼。'
+];
+const MODE = 'deep-breath-mode';
+let compact = false, ghost = null, batch = [], finger = null, seen = {};
+const cv = $('#map'), cx = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, smooth = new WeakMap(), mk = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+let clock2 = 0, s, cam, tool = 'look', pick = null, view = 'none', speed = 1, sheet = null, tab = -1, vw = 1, vh = 1, stroke = null, endSeen = false, clock = 0, mouse = null, hov = -1;
+
+/* ---------- 光與氣體：低解析度算好再平滑放大 ---------- */
+const haze = mk(W, H), hx = haze.getContext('2d'), dark = mk(W, H), dx = dark.getContext('2d'), L = new Float32Array(N);
+const lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), ramp = (st, v) => { for (let i = 1; i < st.length; i++) if (v <= st[i][0]) return lerp(st[i - 1][1], st[i][1], Math.max(0, (v - st[i - 1][0]) / (st[i][0] - st[i - 1][0]))); return st.at(-1)[1]; };
+
+const O2 = [[0, [150, 34, 34, 205]], [220, [190, 105, 52, 180]], [450, [96, 140, 132, 140]], [900, [88, 160, 184, 150]]], TT = [[-10, [66, 94, 170, 190]], [12, [86, 150, 164, 120]], [24, [110, 140, 100, 70]], [38, [205, 150, 64, 150]], [55, [178, 58, 38, 195]], [90, [240, 214, 160, 220]]];
+function air() {
+  const im = hx.createImageData(W, H);
+  for (let i = 0; i < N; i++) { let v; const o = s.o[i], c = s.c[i];
+    if (view === 'heat') v = ramp(TT, s.T[i]); else if (s.g[i]) v = [0, 0, 0, 0];
+    else if (view === 'gas') v = lerp(ramp(O2, o), [104, 72, 118, 215], Math.min(1, c / 600) * .85);
+    else { const k = Math.min(1, c / 1000); v = [118, 112, 84, k > .05 ? 20 + k * 120 : 0]; }
+    im.data.set(v, i * 4); }
+  hx.putImageData(im, 0, 0);
+}
+function light() {
+  L.fill(0); const put = (i, v) => { if (i >= 0 && i < N) L[i] = Math.max(L[i], v); };
+  for (let i = 0; i < N; i++) L[i] = s.g[i] === 8 ? 1 : s.g[i] ? 0 : .3; put(POD + 1 - W, 1.25);
+  for (const b of s.b) { const [w, h] = Sim.size(b.t); put(b.i + (w >> 1) - (h >> 1) * W, b.run ? (b.t === 'gen' || b.t === 'geo' ? 1.15 : .95) : .5); } for (const p of s.p) if (!p.dead) put(p.i - W, .9);
+  const go = (i, n) => { const v = L[n] - (s.g[i] ? .27 : .055); if (v > L[i]) L[i] = v; };
+  for (let k = 0; k < 2; k++) { for (let i = W; i < N; i++) { go(i, i - 1); go(i, i - W); } for (let i = N - W - 1; i >= 0; i--) { go(i, i + 1); go(i, i + W); } }
+  const im = dx.createImageData(W, H); for (let i = 0; i < N; i++) { const a = Math.max(0, 1 - Math.max(L[i], s.g[i] ? .2 : .28)); im.data.set([8, 10, 14, a * (s.g[i] ? 168 : 170)], i * 4); } dx.putImageData(im, 0, 0);
+}
+const glow = mk(128, 128); { const g = glow.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(226,176,96,.34)'); r.addColorStop(1, 'rgba(226,176,96,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }
+const vig = mk(256, 160); { const g = vig.getContext('2d'), r = g.createRadialGradient(128, 80, 60, 128, 80, 150); r.addColorStop(0, 'rgba(6,7,9,0)'); r.addColorStop(1, 'rgba(6,7,9,.48)'); g.fillStyle = r; g.fillRect(0, 0, 256, 160); }
+const grain = mk(160, 160); { const g = grain.getContext('2d'), im = g.createImageData(160, 160); for (let i = 0; i < 25600; i++) { const v = Math.random(); im.data.set([v > .5 ? 235 : 0, v > .5 ? 225 : 0, v > .5 ? 200 : 0, Math.random() * 20], i * 4); } g.putImageData(im, 0, 0); }
+let gp;
+
+/* ---------- 每格畫面 ---------- */
+const OFF = { e: -.28, w: -.09, d: .1, h: .29 };
+function lines(on, t) {
+  for (const k in LINE) {
+    const A = s.L[k], o = .5 + OFF[k], P = new Path2D(), J = [];
+    for (let i = 0; i < N; i++) if (A[i]) { const [x, y] = xy(i), r = A[i + 1], d = A[i + W], l = A[i - 1], u = A[i - W]; if (r) { P.moveTo(x + o, y + o); P.lineTo(x + 1 + o, y + o); } if (d) { P.moveTo(x + o, y + o); P.lineTo(x + o, y + 1 + o); } if (!(r || d || l || u)) { P.moveTo(x + o, y + o); P.lineTo(x + o + .01, y + o); } if (!((l && r && !u && !d) || (u && d && !l && !r)) || (x + y) % 4 === 0) J.push([x + o, y + o]); }
+    const e = k === 'e', w = on ? .15 : e ? .05 : .11; cx.lineCap = cx.lineJoin = 'round'; cx.strokeStyle = INK; cx.lineWidth = w + .08; cx.stroke(P); cx.strokeStyle = on ? LINE[k].col : { e: '#8d7434', w: '#5b7d86', d: '#74593a', h: '#855a68' }[k]; cx.lineWidth = w; cx.stroke(P);
+    if (!e || on) for (const [x, y] of J) { dot(cx, x, y, w * .95, INK); dot(cx, x, y, w * .6, on ? '#f0e8d2' : '#8f8a78'); }
+    if (on && !still) { cx.setLineDash([.1, .6]); cx.lineDashOffset = -t * .9; cx.strokeStyle = '#fffbe9'; cx.lineWidth = .07; cx.stroke(P); cx.setLineDash([]); }
+  }
+}
+const place = (t, i, f) => { const [x, y] = xy(i), h = t === 'pod' ? 3 : Sim.size(t)[1]; cx.save(); cx.translate(x, y - h + 1); f(h); cx.restore(); };
+function draw(dt) {
+  const z = cam.z, t = still ? 0 : clock, dpr = cv.width / vw, on = view === 'pipe'; cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#14100e'; cx.fillRect(0, 0, cv.width, cv.height); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+  cx.setTransform(dpr * z, 0, 0, dpr * z, dpr * (vw / 2 - cam.x * z), dpr * (vh / 2 - cam.y * z));
+  const x0 = Math.max(0, cam.x - vw / z / 2), y0 = Math.max(0, cam.y - vh / z / 2), x1 = Math.min(W, cam.x + vw / z / 2), y1 = Math.min(H, cam.y + vh / z / 2), layer = c => cx.drawImage(c, x0 * Ground.U, y0 * Ground.U, (x1 - x0) * Ground.U, (y1 - y0) * Ground.U, x0, y0, x1 - x0, y1 - y0), see = (x, y, w, h) => x + w > x0 - 1 && x < x1 + 1 && y + h > y0 - 2 && y < y1 + 2;
+  layer(Ground.back); if (!on) lines(false, t);
+  for (let i = 0; i < N; i++) if (s.lad[i]) { const [x, y] = xy(i); if (see(x, y, 1, 1)) { cx.save(); cx.translate(x, y); ART.ladder(cx); cx.restore(); } }
+  cx.drawImage(glow, POD % W - 5, 14, 13, 13); place('pod', POD, () => ART.pod(cx, null, t));
+  for (const b of s.b) { const [x, y] = xy(b.i); if (!see(x, y - 3, 3, 4)) continue; place(b.t, b.i, () => { let q; if (b.t === 'bat' || b.t === 'tank') { const n = (b.t === 'bat' ? ['e'] : ['w', 'd', 'h']).map(k => Sim.link(s, b, k)).find(Boolean); q = n ? n.q / n.cap : 0; } ART[b.t](cx, b, t, q); }); if ((b.t === 'gen' || b.t === 'melt' || b.t === 'geo') && b.run) cx.drawImage(glow, x - 2, y - 4, 6, 6); }
+  for (const p of s.p) { if (p.dead) continue; const m = smooth.get(p) || smooth.set(p, { x: p.x, y: p.y }).get(p), k = Math.min(1, dt * 11 * Math.max(1, speed)); const vy = p.y - m.y; m.x += (p.x - m.x) * k; m.y += vy * k; cx.save(); cx.translate(m.x + .5, m.y + 1); man(cx, p, t + p.k, s.lad[p.i] && Math.abs(vy) > .05 && Math.abs(p.x - m.x) < .2); cx.restore(); }
+  if (view !== 'heat') cx.drawImage(haze, 0, 0, W, H); if (on) cx.globalAlpha = .7; layer(Ground.cv); cx.globalAlpha = 1;
+  if (view === 'none') cx.drawImage(dark, 0, 0, W, H); else { cx.globalAlpha = .45; cx.drawImage(dark, 0, 0, W, H); cx.globalAlpha = 1; } if (view === 'heat') cx.drawImage(haze, 0, 0, W, H);
+  if (on) { lines(true, t); for (const b of s.b) { const io = BLD[b.t].io; if (!io) continue; place(b.t, b.i, () => { const w = Sim.size(b.t)[0]; [...io].forEach((k, n) => { const ok = Sim.link(s, b, k), x = w / 2 + (n - (io.length - 1) / 2) * .42; box(cx, x - .17, -.17, .34, .34, ok ? LINE[k].col : '#e6decb', .04, .06); if (!ok) { line(cx, .06, '#a8422b', [x - .09, -.09], [x + .09, .09]); line(cx, .06, '#a8422b', [x + .09, -.09], [x - .09, .09]); } }); }); } }
+  for (const j of s.j) { const [x, y] = xy(j.i); if (!see(x, y - 2, 3, 3)) continue;
+    if (j.k === 'dig') { cx.fillStyle = '#d8cfb01c'; cx.fillRect(x, y, 1, 1); line(cx, .05, '#d8cfb0aa', [x + .3, y + .3], [x + .7, y + .7]); line(cx, .05, '#d8cfb0aa', [x + .7, y + .3], [x + .3, y + .7]); }
+    else if (LINE[j.t]) { cx.globalAlpha = .6; dot(cx, x + .5 + OFF[j.t], y + .5 + OFF[j.t], .13, LINE[j.t].col, .04); cx.globalAlpha = 1; } else place(j.t, j.i, h => { cx.globalAlpha = .45; cx.fillStyle = '#9db8bd55'; cx.fillRect(0, 0, Sim.size(j.t)[0], h); ART[j.t](cx, null, 0); cx.globalAlpha = 1; });
+    if (j.p > 0) { cx.fillStyle = INK; cx.fillRect(x + .1, y + .8, .8, .13); cx.fillStyle = '#e0d5b4'; cx.fillRect(x + .13, y + .83, .74 * Math.min(1, j.p), .07); }
+    if (j.why) { dot(cx, x + .82, y + .18, .17, '#a8422b', .035); line(cx, .055, '#f3ead5', [x + .82, y + .09], [x + .82, y + .19]); dot(cx, x + .82, y + .27, .03, '#f3ead5'); } }
+  if (compact && tool === 'build' && LINE[pick]) for (const b of s.b) if ((BLD[b.t].io || '').includes(pick)) { const [w, h] = Sim.size(b.t), [x, y] = xy(b.i), ok = Sim.link(s, b, pick), v = ok || still ? 0 : .12 + .1 * Math.sin(clock2 * 5); cx.strokeStyle = ok ? LINE[pick].col : '#fff6dc'; cx.lineWidth = ok ? .06 : .13; cx.strokeRect(x - v, y - h + 1 - v, w + 2 * v, h + 2 * v); }
+  if (ghost) { const e = Sim.order(s, 'build', ghost.i, ghost.t, true), [w, h] = Sim.size(ghost.t), [x, y] = xy(ghost.i); cx.globalAlpha = .8; place(ghost.t, ghost.i, () => ART[ghost.t](cx, null, 0)); cx.globalAlpha = 1; cx.fillStyle = e ? '#a8422b66' : '#8fb08a44'; cx.fillRect(x, y - h + 1, w, h); cx.strokeStyle = e ? '#e58468' : '#e4f0d2'; cx.lineWidth = .09; cx.strokeRect(x, y - h + 1, w, h); }
+  if (stroke) { cx.fillStyle = tool === 'dig' ? '#e0d5b455' : tool === 'cancel' ? '#a8422b77' : (LINE[pick] ? LINE[pick].col : '#9db8bd') + '88'; for (const i of stroke.cells) { const [x, y] = xy(i); cx.fillRect(x + .03, y + .03, .94, .94); } }
+  else if (compact) { }
+  else if (hov >= 0 && tool === 'build' && pick) { const e = Sim.order(s, 'build', hov, pick, true), [w, h] = Sim.size(pick), [x, y] = xy(hov); if (!LINE[pick]) { cx.globalAlpha = .6; place(pick, hov, () => ART[pick](cx, null, 0)); cx.globalAlpha = 1; } cx.fillStyle = e ? '#a8422b66' : '#8fb08a55'; cx.fillRect(x, y - h + 1, w, h); cx.strokeStyle = e ? '#d8735a' : '#cfe0c0'; cx.lineWidth = .06; cx.strokeRect(x, y - h + 1, w, h); }
+  else if (hov >= 0) { const b = Sim.bAt(s, hov), i = b ? b.i : hov, [w, h] = b ? Sim.size(b.t) : [1, 1], [x, y] = xy(i); cx.strokeStyle = '#e6decb99'; cx.lineWidth = .05; cx.strokeRect(x, y - h + 1, w, h); }
+  if (sheet && sheet.k === 'cell') { const b = Sim.bAt(s, sheet.i), [w, h] = b ? Sim.size(b.t) : [1, 1], [x, y] = xy(b ? b.i : sheet.i); cx.strokeStyle = '#f3ead5'; cx.lineWidth = .08; cx.strokeRect(x, y - h + 1, w, h); }
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); if (view === 'none') cx.drawImage(vig, 0, 0, vw, vh); gp = gp || cx.createPattern(grain, 'repeat'); cx.fillStyle = gp; cx.fillRect(0, 0, vw, vh);
+  if (z > 20 || compact) { cx.font = '500 13px "Noto Sans TC",sans-serif'; cx.textAlign = 'center'; for (const p of s.p) { if (p.dead) continue; const m = smooth.get(p), bad = p.breath < 50 || p.faint; if (compact && !bad) continue; const X = (m.x + .5 - cam.x) * z + vw / 2, Y = (m.y - .95 - cam.y) * z + vh / 2 - 8, tx = bad ? p.n + '：' + p.say : p.n; cx.lineWidth = 4; cx.strokeStyle = bad ? '#7c2a19' : '#15110ecc'; cx.lineJoin = 'round'; cx.strokeText(tx, X, Y); cx.fillStyle = '#ece4d0'; cx.fillText(tx, X, Y); } }
+  if (stroke && compact && finger) { // 放大鏡：手指擋住的地方顯示在旁邊
+    const [fx, fy] = finger, r = 54, X = Math.max(r + 8, Math.min(vw - r - 70, fx)), Y = fy > 180 ? fy - 105 : fy + 105, q = r / 1.5; cx.save(); cx.beginPath(); cx.arc(X, Y, r, 0, TAU); cx.clip(); cx.fillStyle = '#14100e'; cx.fillRect(X - r, Y - r, 2 * r, 2 * r); cx.drawImage(cv, (fx - q) * dpr, (fy - q) * dpr, 2 * q * dpr, 2 * q * dpr, X - r, Y - r, 2 * r, 2 * r); cx.restore(); cx.beginPath(); cx.arc(X, Y, r, 0, TAU); cx.strokeStyle = '#cfc5ab'; cx.lineWidth = 3; cx.stroke(); }
+}
+
+/* ---------- 介面 ---------- */
+const put = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; return true; } };
+let held = false; addEventListener('pointerdown', () => held = true, true); for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => setTimeout(() => held = false, 30), true);
+const icons = root => root.querySelectorAll('canvas[data-a]').forEach(c => { const u = 104; c.width = c.height = u; const g = c.getContext('2d'), a = c.dataset.a; if (a[0] === '@') { const k = +a.slice(1); g.scale(u, u); g.translate(.47, 2.28); g.scale(1.25, 1.25); man(g, { col: Sim.COLS[k % 6], k, dir: 1, breath: 100, mood: 80, hp: 100 }, 1); } else { const [w, h] = Sim.size(a), m = u / (Math.max(w, h) + .35); g.scale(m, m); g.translate((u / m - w) / 2, (u / m - h) / 2 + .05); ART[a](g, null, 0); } });
+const toast = m => { const t = $('#toast'); t.textContent = m; t.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.opacity = 0, 1900); };
+const cost = t => Object.entries(BLD[t].cost).map(([k, v]) => RES[k] + ' ' + v).join('、'), pct = v => Math.round(v * 100), num = v => Math.floor(v + 1e-6);
+const about = t => BLD[t].f || { e: '連接發電與用電設備', w: '輸送乾淨的水', d: '把污水送去淨水器', h: '把電解出的氫送去發電' }[t];
+const LOOP = {
+  o: ['氧', '#6f9aa6', '再生設備產出的氧，除以大家吸掉的氧', s => Sim.loop(s, 'o') >= .8 ? '運作良好。' : !s.ran.grow && !s.ran.elec ? '挖來的藻總會用完。蓋培養槽，或用水電解。' : '再生設備產量不夠，檢查它們有沒有水和電。'],
+  w: ['水', '#5f88a8', '淨水器回收的水，除以各設備用掉的水', s => Sim.loop(s, 'w') >= .8 ? '運作良好。' : !s.ran.pure ? '用污水管把馬桶接到淨水器。' : '用水比回收多。電解機最耗水，可以先停用一台，或多蓋一座馬桶。'],
+  f: ['糧', '#7f8f4c', '種植產量除以食量，存糧滿 12 份算達標', s => Sim.loop(s, 'f') >= .8 ? '運作良好。' : '大約三個人要兩個種植箱。淨水器產出的肥料能加速。'],
+  e: ['電', '#b8924a', '人力、氫、地熱發的電，除以用電', s => Sim.loop(s, 'e') >= .8 ? '運作良好。' : '燒煤不算再生。用電解機的氫發電，或蓋到地熱核心旁。']
+};
+
+const X = '<button class="x" data-x="close" aria-label="關閉">×</button>', C = { b: '#6f9aa6', s: '#8a7aa3', f: '#7f8f4c', m: '#b8924a', h: '#a8422b' };
+const nameOf = i => { const b = Sim.bAt(s, i), ls = Object.keys(LINE).filter(q => s.L[q][i]); return Sim.PODC.includes(i) ? '生命艙' : b ? BLD[b.t].n : s.lad[i] ? '梯子' : ls.length && !s.g[i] ? ls.map(q => LINE[q].n).join('＋') : MAT[s.g[i]].n; };
+const state = b => b.run ? '運作中' : b.why || '閒置', fine = b => b.run || !b.why || /待命|可以/.test(b.why);
+function sheetHTML() {
+  const k = sheet.k;
+  if (k === 'loop') return `<div class="hd"><h2>四個循環</h2>${X}</div><p>最近一分鐘的自給率。四條都到 80% 並維持一天，基地就能自給自足。</p>${Object.entries(LOOP).map(([f, [n, c, d, tip]]) => `<div style="display:flex;justify-content:space-between;margin-top:12px"><b>${n}</b><b>${pct(Sim.loop(s, f))}%</b></div><span class="bar"><i style="width:${pct(Sim.loop(s, f))}%;background:${c}"></i></span><p>${d}。${tip(s)}</p>`).join('')}`;
+  if (k === 'goal') { const g = GOALS[s.goal]; return `<div class="hd"><h2>${g ? g.t : '基地已經自給自足'}</h2>${X}</div><p>${g ? HOW2[s.goal] : '可以繼續擴建，或挖到最深處利用地熱核心。'}</p>`; }
+  if (k === 'crew') return `<div class="hd"><h2>人員</h2>${X}</div>${s.p.map((p, i) => `<button class="who" data-man="${i}" style="opacity:${p.dead ? .4 : 1}"><canvas data-a="@${p.k}"></canvas><span><b>${p.n}</b> <small>${p.dead ? '已離開' : p.say}</small>${p.pt && !p.dead ? '<em>可加點</em>' : ''}<span class="bar"><i style="width:${Math.ceil(Math.min(p.breath, p.hp) / 5) * 5}%;background:${C.b}"></i></span></span></button>`).join('')}`;
+  if (k === 'menu' && compact) return `<div class="hd"><h2>精簡模式</h2>${X}</div><p>單指移動畫面，兩指縮放。點設備看狀態。</p><div class="kv">${Object.entries(RES).map(([q, n]) => `<span>${n} ${num(s.r[q])}</span>`).join('')}</div><div class="row"><button class="btn" data-x="mode">切換到全模式</button>${sheet.sure ? '<button class="btn red" data-x="new">確定，放棄這個基地</button>' : '<button class="btn alt" data-x="sure">重新開始</button>'}</div>`;
+  if (k === 'menu') return `<div class="hd"><h2>操作</h2>${X}</div><div class="st" style="grid-template-columns:auto 1fr">${[['左鍵', '選取、拖出範圍或管線'], ['右鍵', '拖曳移動，點一下取消工具'], ['滾輪', '縮放'], ['WASD', '移動畫面'], ['F／C', '挖掘／取消'], ['1–5', '建造分類'], ['Z X V B', '切換檢視'], ['空白鍵', '暫停'], ['H', '回到生命艙'], ['觸控', '單指依工具操作，兩指縮放']].map(([a, b]) => `<b style="text-align:left">${a}</b><span>${b}</span>`).join('')}</div><div class="row"><button class="btn" data-x="mode">切換到精簡模式</button>${sheet.sure ? '<button class="btn red" data-x="new">確定，放棄這個基地</button><button class="btn alt" data-x="keep">繼續玩</button>' : '<button class="btn alt" data-x="sure">重新開始</button>'}</div>`;
+  if (k === 'offer' && s.offer) return `<div class="hd"><h2>有三個人想加入</h2>${X}</div><p>多一個人就多一份消耗。</p>${s.offer.map((o, i) => `<div style="display:flex;align-items:center;gap:10px;margin-top:6px"><b style="width:44px">${o.n}</b><span style="flex:1">${Object.entries(o.sk).map(([a, b]) => SK[a] + ' ' + b).join('、')}</span><button class="btn" data-hire="${i}">收留</button></div>`).join('')}<div class="row"><button class="btn alt" data-hire="-1">這次都不收</button></div>`;
+  if (k === 'man') { const p = s.p[sheet.i]; if (!p) return ''; return `<div class="hd"><h2>${p.n}　${p.lv} 級</h2>${X}</div>${p.dead ? '<p>已經離開了。</p>' : `<p>${p.say || '待命'}，所在位置 ${Math.round(s.T[p.i])}°C</p><div class="st">${[['呼吸', p.breath, C.b], ['體力', p.stam, C.s], ['飽足', p.food, C.f], ['心情', p.mood, C.m], ['健康', p.hp, C.h]].map(([n, v, c]) => `<span>${n}</span><span class="bar"><i style="width:${num(v)}%;background:${c}"></i></span><b>${num(v)}</b>`).join('')}</div><b>優先做</b><div class="row" style="margin-top:4px">${[['any', '都可以'], ['dig', '挖掘'], ['build', '建造']].map(([a, n]) => `<button class="btn ${p.role === a ? '' : 'alt'}" data-role="${a}">${n}</button>`).join('')}</div><div style="margin-top:12px"><b>${p.pt ? `技能，有 ${p.pt} 點可以加` : '技能，做事就會升級'}</b></div><div class="row" style="margin-top:4px">${Object.entries(SK).map(([a, n]) => p.pt ? `<button class="btn" data-sk="${a}">${n} ${p.sk[a]} ＋</button>` : `<span class="tag">${n} ${p.sk[a]}</span>`).join('')}</div>`}`; }
+  if (k === 'cell') { const i = sheet.i, b = Sim.bAt(s, i), ls = Object.keys(LINE).filter(q => s.L[q][i]), j = s.j.filter(q => q.i === i || q.k === 'build' && !LINE[q.t] && Sim.foot(q.t, q.i).includes(i)), io = b && BLD[b.t].io || '';
+    return `<div class="hd"><h2>${nameOf(i)}</h2>${X}</div><p>${Sim.PODC.includes(i) ? '大家在這裡吃飯和療傷，新夥伴也從這裡來。' : b ? about(b.t) : ''}</p><div class="kv">${b ? `<span class="${fine(b) ? '' : 'bad'}">${state(b)}</span>` : ''}${b && b.t === 'farm' ? `<span>生長 ${pct(b.g)}%</span>` : ''}${[...io].map(q => { const n = Sim.link(s, b, q); return `<span class="${n || BLD[b.t].any ? '' : 'bad'}">${LINE[q].n} ${n ? num(n.q) + '/' + n.cap : '未接'}</span>`; }).join('')}${!b ? ls.map(q => { const M = Sim.net(s)[q], n = M.list[M.id[i]]; return `<span>${LINE[q].n} ${num(n.q)}/${n.cap}</span>`; }).join('') : ''}<span>${Math.round(s.T[i])}°C</span>${s.g[i] ? '' : `<span class="${s.o[i] < 220 ? 'bad' : ''}">氧 ${num(s.o[i])} g</span><span>二氧化碳 ${num(s.c[i])} g</span>`}${j.slice(0, 3).map(q => `<span class="${q.why ? 'bad' : ''}">${q.k === 'dig' ? '待挖掘' : '待建造' + BLD[q.t].n}${q.why ? '：' + q.why : ''}</span>`).join('')}</div><div class="row">${compact ? [...io].filter(q => !Sim.link(s, b, q)).map(q => `<button class="btn" style="background:${LINE[q].col}" data-pick="${q}">接${LINE[q].n}</button>`).join('') : ''}${b ? `<button class="btn ${compact ? 'alt' : ''}" data-x="onoff">${b.on ? '停用' : '啟用'}</button><button class="btn alt" data-rm="${b.t}">拆除，退一半材料</button>` : s.lad[i] ? '<button class="btn alt" data-rm="ladder">拆梯子</button>' : ''}${ls.map(q => `<button class="btn alt" data-rm="${q}">拆這格${LINE[q].n}</button>`).join('')}${j.length ? '<button class="btn alt" data-x="cancel">取消指令</button>' : ''}</div>`; }
+  return '';
+}
+function hoverCard() {
+  const el = $('#hover'); if (compact || !mouse || hov < 0 || stroke && !LINE[pick]) { el.hidden = true; return; } let h = '';
+  if (tool === 'build' && pick) { const e = Sim.order(s, 'build', hov, pick, true); h = `<b>${BLD[pick].n}</b><div>${cost(pick)}</div>${e ? `<div class="bad">${e}</div>` : ''}`; }
+  else { const b = Sim.bAt(s, hov), p = s.p.find(p => !p.dead && (p.i === hov || p.i - W === hov)), j = s.j.find(q => q.i === hov && q.why); h = `<b>${p ? p.n + '，' + (p.say || '待命') : nameOf(hov)}</b>${b ? `<div class="${fine(b) ? '' : 'bad'}">${state(b)}</div>` : ''}<div>${Math.round(s.T[hov])}°C${s.g[hov] ? '' : `　氧 ${num(s.o[hov])} g　二氧化碳 ${num(s.c[hov])} g`}</div>${j ? `<div class="bad">${j.why}</div>` : ''}`; }
+  el.hidden = false; put(el, h); el.style.left = Math.min(vw - el.offsetWidth - 8, mouse[0] + 18) + 'px'; el.style.top = Math.min(vh - el.offsetHeight - 8, mouse[1] + 18) + 'px';
+}
+function ui(force) {
+  document.body.classList.toggle('compact', compact); if (compact) return uiSmall(force);
+  const day = Math.floor(s.t / DAY) + 1; put($('#day'), `第 ${day} 天`); $('#clock i').style.width = s.t % DAY / DAY * 100 + '%';
+  put($('#spd'), [[0, 'Ⅱ', '暫停'], [1, '1×', '一倍速'], [2, '2×', '兩倍速'], [4, '4×', '四倍速']].map(([v, l, a]) => `<button data-spd="${v}" aria-label="${a}" class="${speed === v ? 'on' : ''}">${l}</button>`).join('') + '<button data-x="menu" aria-label="操作說明">？</button>');
+  put($('#res'), Object.entries(RES).map(([k, n]) => `<span class="${(k === 'food' && s.r.food < 2) || (k === 'algae' && s.r.algae < 5) ? 'low' : ''}">${n}<b>${num(s.r[k])}</b></span>`).join(''));
+  put($('#loop'), Object.entries(LOOP).map(([k, [n, c]]) => { const v = pct(Sim.loop(s, k)); return `<span><span>${n}<b>${v}%</b></span><span class="bar"><i style="width:${v}%;background:${c}"></i></span></span>`; }).join(''));
+  const g = GOALS[s.goal]; put($('#goal'), g ? `<small><span>目前目標</span><span>${Math.min(g.need, g.v(s))}/${g.need}</span></small><h2>${g.t}</h2><p>${HOW[s.goal]}</p>` : '<h2>基地已經自給自足</h2><p>可以繼續擴建，或挖到最深處利用地熱核心。</p>');
+  if (sheet && sheet.k === 'offer' && !s.offer) sheet = null;
+  if (!held || force) {
+    put($('#al'), (s.offer ? '<button class="new" data-x="offer">有人想加入</button>' : '') + Sim.alerts(s).slice(0, 4).map(a => `<button data-go="${a.i}" class="${a.bad ? 'bad' : ''}">${a.m}</button>`).join(''));
+    if (put($('#crew'), s.p.map((p, i) => `<button class="pan ${sheet && sheet.k === 'man' && sheet.i === i ? 'on' : ''}" data-man="${i}" style="opacity:${p.dead ? .4 : 1}" aria-label="${p.n}"><canvas data-a="@${p.k}"></canvas><span class="t">${p.pt && !p.dead ? '<em>可加點</em>' : ''}<b>${p.n}</b><small>${p.dead ? '' : p.say}</small></span><span class="bars">${[[p.breath, C.b], [p.hp, C.h]].map(([v, c]) => `<span class="bar"><i style="width:${Math.ceil(v / 5) * 5}%;background:${c}"></i></span>`).join('')}</span></button>`).join(''))) icons($('#crew'));
+    const sh = $('#sheet'); sh.hidden = !sheet; if (sheet && put(sh, sheetHTML())) icons(sh);
+  }
+  put($('#view'), [['none', '一般'], ['gas', '氣體'], ['heat', '溫度'], ['pipe', '管線']].map(([v, n]) => `<button data-view="${v}" class="${view === v ? 'on' : ''}">${n}</button>`).join(''));
+  put($('#tool'), `<button data-tool="dig" class="${tool === 'dig' ? 'on' : ''}">挖掘<kbd>F</kbd></button><button data-tool="cancel" class="${tool === 'cancel' ? 'on' : ''}">取消<kbd>C</kbd></button>` + TABS.map((n, i) => `<button data-tab="${i}" class="${tab === i || tool === 'build' && pick && tab < 0 && BLD[pick].tab === i ? 'on' : ''}">${n}<kbd>${i + 1}</kbd></button>`).join(''));
+  const m = $('#menu'); m.hidden = tab < 0; if (tab >= 0 && put(m, Object.keys(BLD).filter(t => BLD[t].tab === tab).map(t => `<button data-pick="${t}" title="${about(t)}" class="${Sim.afford(s, t) ? '' : 'no'} ${pick === t ? 'on' : ''}"><canvas data-a="${t}"></canvas><b>${BLD[t].n}</b><small>${cost(t)}</small></button>`).join(''))) icons(m);
+  let h = ''; if (tool === 'dig') h = '拖出要挖的範圍。按右鍵結束。'; if (tool === 'cancel') h = '拖過挖掘記號或藍圖來取消。拆設備請直接點它。';
+  if (tool === 'build' && pick && tab < 0) { const io = LINE[pick] || BLD[pick].any ? '' : BLD[pick].io || ''; h = `<b>${BLD[pick].n}</b>${about(pick)}${io ? '。要接：' + [...io].map(k => `<button data-pick="${k}">${LINE[k].n}</button>`).join('') : ''}`; } put($('#hint'), h);
+  ending(day);
+}
+function ending(day) {
+  if ((s.over || s.won) && !endSeen) { endSeen = true; $('#end').hidden = false; $('#end').innerHTML = `<div class="pan"><h1>${s.over ? '最後一口氣' : '四環閉合'}</h1><p>${s.over ? `基地撐到第 ${day} 天。通常是氧或電先斷，下次早點接好製氧機。` : `第 ${day} 天，基地能自給自足了。還有 ${s.p.filter(p => !p.dead).length} 個人在這裡生活。`}</p><div class="row">${s.over ? '' : '<button class="btn" data-x="on">繼續經營</button>'}<button class="btn ${s.over ? '' : 'alt'}" data-x="new">開新基地</button></div></div>`; }
+}
+/* 精簡模式：同一套模擬，只留最急的事和四個動作 */
+const AL = () => Sim.alerts(s);
+function uiSmall(force) {
+  const day = Math.floor(s.t / DAY) + 1; put($('#day'), `第 ${day} 天`);
+  put($('#spd'), `<button data-spd="${speed ? 0 : 1}" class="${speed ? '' : 'on'}" aria-label="${speed ? '暫停' : '開始'}">${speed ? 'Ⅱ' : '▶'}</button><button data-spd="${speed === 1 ? 2 : speed === 2 ? 4 : 1}" aria-label="速度">${speed || 1}×</button>`);
+  put($('#loop'), Object.entries(LOOP).map(([k, [n, c]]) => { const v = pct(Sim.loop(s, k)); return `<span><span>${n}<b>${v}</b></span><span class="bar"><i style="width:${v}%;background:${c}"></i></span></span>`; }).join(''));
+  const g = GOALS[s.goal]; put($('#goal'), g ? `<b>${g.t}</b><small>${Math.min(g.need, g.v(s))}/${g.need}</small>` : '<b>基地已經自給自足</b>');
+  if (sheet && sheet.k === 'offer' && !s.offer) sheet = null;
+  if (!held || force) {
+    const a = AL(), top = a.find(q => q.bad) || a[0]; put($('#al'), (s.offer ? '<button class="new" data-x="offer">有人想加入</button>' : '') + (top ? `<button data-go="${top.i}" class="${top.bad ? 'bad' : ''}">${top.m}</button>` : ''));
+    const sh = $('#sheet'); sh.hidden = !sheet; if (sheet && put(sh, sheetHTML())) icons(sh);
+  }
+  const pts = s.p.some(p => p.pt && !p.dead); put($('#crew'), `<button class="pan ${pts ? 'pt' : ''}" data-x="crew">人員</button><button class="pan" data-view="${{ none: 'gas', gas: 'heat', heat: 'none', pipe: 'none' }[view]}">${{ none: '一般', gas: '氣體', heat: '溫度', pipe: '管線' }[view]}</button><button class="pan" data-x="menu">選單</button>`);
+  const pipe = tool === 'build' && LINE[pick]; put($('#tool'), [['dig', '挖掘', tool === 'dig'], ['build', '建造', tab >= 0 || tool === 'build' && pick && !pipe], ['pipe', '管線', pipe], ['undo', '復原', false]].map(([k, n, on]) => `<button data-c="${k}" class="${on ? 'on' : ''}" ${k === 'undo' && !batch.length ? 'style="opacity:.4"' : ''}>${n}</button>`).join(''));
+  const m = $('#menu'); m.hidden = tab < 0; if (tab >= 0 && put(m, `<div class="cats">${TABS.map((n, i) => i === 1 ? '' : `<button data-tab="${i}" class="${tab === i ? 'on' : ''}">${n}</button>`).join('')}</div><div class="cards">${Object.keys(BLD).filter(t => (t === 'tank' ? 4 : BLD[t].tab) === tab && !LINE[t]).map(t => `<button data-pick="${t}" class="${Sim.afford(s, t) ? '' : 'no'}"><canvas data-a="${t}"></canvas><b>${BLD[t].n}</b><small>${cost(t)}</small></button>`).join('')}</div>`)) icons(m);
+  let h = ''; if (ghost) { const e = Sim.order(s, 'build', ghost.i, ghost.t, true); h = `<span><b>${BLD[ghost.t].n}</b>${e || about(ghost.t)}</span><button class="btn alt" data-x="drop">放棄</button><button class="btn" data-x="ok" ${e ? 'style="opacity:.4"' : ''}>蓋在這裡</button>`; }
+  else if (pipe) h = Object.keys(LINE).map(k => `<button class="btn kind ${k === pick ? 'on' : ''}" style="--c:${LINE[k].col}" data-pick="${k}">${LINE[k].n}</button>`).join('') + '<button class="btn alt" data-x="done">完成</button>';
+  else if (tool === 'dig') h = '<span>拖出要挖的範圍，兩指移動畫面</span><button class="btn alt" data-x="done">完成</button>'; else if (tool === 'build' && pick) h = `<span><b>${BLD[pick].n}</b>用手指拖出一條線</span><button class="btn alt" data-x="done">完成</button>`;
+  put($('#hint'), h); $('#hint').style.display = h && tab < 0 ? '' : 'none'; ending(day);
+}
+const danger = () => { // 危險持續幾秒才自動暫停，剛蓋好還沒供電的設備不算
+  const now = new Set(); for (const a of AL()) if (a.bad) { now.add(a.m); const q = seen[a.m] = seen[a.m] || { from: s.t }; if (compact && speed && !q.told && s.t - q.from > (a.m === '設備沒電' ? 15 : 1)) { q.told = true; speed = 0; toast(a.m + '，已自動暫停'); ui(true); } }
+  for (const m in seen) if (!now.has(m) && s.t - (seen[m].gone = seen[m].gone || s.t) > 20) delete seen[m]; else if (now.has(m)) seen[m].gone = 0;
+};
+/* 離手指最近、可以接這種管線的東西：設備、既有管線或藍圖 */
+function near(x, y, k, r = 1.7) {
+  let best = -1, bd = r; const t = (i, bonus = 0) => { const [a, b] = xy(i), d = Math.hypot(a + .5 - x, b + .5 - y) - bonus; if (d < bd) { bd = d; best = i; } };
+  for (const b of s.b) if ((BLD[b.t].io || '').includes(k)) Sim.foot(b.t, b.i).forEach(i => t(i, .3)); for (const j of s.j) if (j.t === k) t(j.i); else if (j.k === 'build' && !LINE[j.t] && (BLD[j.t].io || '').includes(k)) Sim.foot(j.t, j.i).forEach(i => t(i, .3));
+  for (let i = 0; i < N; i++) if (s.L[k][i]) t(i); return best;
+}
+/* 自動走線：空地便宜、穿土較貴、少轉彎，能沿用舊管就沿用 */
+function route(a, b, k) {
+  const D = [1, -1, W, -W], cost = new Int32Array(N * 4).fill(1e9), from = new Int32Array(N * 4).fill(-1), Q = [[]]; for (let d = 0; d < 4; d++) { cost[a * 4 + d] = 0; Q[0].push(a * 4 + d); }
+  for (let c = 0; c < Q.length; c++) for (const q of Q[c] || []) {
+    if (cost[q] < c) continue; const i = q >> 2, d = q & 3; if (i === b) { const r = []; for (let u = q; u >= 0; u = from[u]) r.push(u >> 2); return r.reverse(); }
+    for (let e = 0; e < 4; e++) { const n = i + D[e]; if (n < 0 || n >= N || s.g[n] === 7 || s.g[n] === 8) continue; const v = c + (s.L[k][n] ? 1 : s.g[n] ? 8 : 2) + (e === d ? 0 : 1), u = n * 4 + e; if (v < cost[u]) { cost[u] = v; from[u] = q; (Q[v] = Q[v] || []).push(u); } }
+  }
+  return [a];
+}
+function snapGhost(x, y, r) { const [w, h] = Sim.size(ghost.t); let best = -1, bd = r; for (let i = 0; i < N; i++) { const [a, b] = xy(i), d = Math.hypot(a + w / 2 - x, b + 1 - h / 2 - y); if (d < bd && !Sim.order(s, 'build', i, ghost.t, true)) { bd = d; best = i; } } if (best < 0) { const a = Math.round(x - w / 2), b = Math.round(y + h / 2 - 1); if (a >= 0 && b >= 0 && a < W && b < H) best = b * W + a; } if (best >= 0) ghost.i = best; }
+const batching = f => { const id = s.id; f(); const n = s.j.filter(j => j.id >= id).map(j => j.id); if (n.length) { batch.push(n); if (batch.length > 20) batch.shift(); } return n.length; };
+function undo() { while (batch.length) { const q = new Set(batch.pop()), L = s.j.filter(j => q.has(j.id)); if (L.length) { s.j = s.j.filter(j => !q.has(j.id)); s.p.forEach(p => { if (p.act && p.act.job && q.has(p.act.job.id)) p.act = p.path = null; }); return toast('已收回 ' + L.length + ' 個指令'); } } toast('沒有可以收回的指令'); }
+function setMode(v) { compact = v; try { localStorage.setItem(MODE, v ? 'small' : 'full'); } catch { } for (const q of ['#day', '#spd', '#loop', '#goal', '#al', '#crew', '#tool', '#menu', '#hint', '#sheet']) $(q)._h = null; $('#hint').style.display = ''; ghost = null; sheet = null; setTool('look'); ui(true); }
+function setTool(t) { ghost = null; tool = t; tab = -1; if (t !== 'build') { pick = null; if (view === 'pipe') view = 'none'; } if (t !== 'look') sheet = null; }
+function setTab(i) { tab = tab === i ? -1 : i; if (tab >= 0) { tool = 'build'; pick = null; } else if (!pick) tool = 'look'; }
+function setView(v) { view = v; air(); }
+document.body.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset, x = d.x;
+  if (compact) {
+    if (d.c === 'dig') setTool(tool === 'dig' ? 'look' : 'dig'); if (d.c === 'build') { const o = tab >= 0; setTool('look'); if (!o) { tab = 0; sheet = null; } } if (d.c === 'undo') undo();
+    if (d.c === 'pipe') { if (tool === 'build' && LINE[pick]) setTool('look'); else { ghost = null; tool = 'build'; pick = 'e'; tab = -1; sheet = null; setView('pipe'); } }
+    if (d.tab) { tab = +d.tab; ui(true); return; } if (x === 'done' || x === 'drop') setTool('look'); if (x === 'crew') { sheet = sheet && sheet.k === 'crew' ? null : { k: 'crew' }; } if (b.id === 'goal') sheet = sheet && sheet.k === 'goal' ? null : { k: 'goal' };
+    if (x === 'ok') { const e = Sim.order(s, 'build', ghost.i, ghost.t, true); if (e) { toast(e); return; } const t = ghost.t, io = BLD[t].any ? '' : BLD[t].io || ''; batching(() => Sim.order(s, 'build', ghost.i, t)); toast(Sim.afford(s, t) ? BLD[t].n + '已排入' : '已排入，材料夠了就會蓋'); setTool('look'); if (io) { tool = 'build'; pick = io[0]; setView('pipe'); } ui(true); return; }
+  }
+  if (x === 'mode') { setMode(!compact); return; }
+  if (d.spd) speed = +d.spd; if (b.id === 'loop') sheet = sheet && sheet.k === 'loop' ? null : { k: 'loop' }; if (d.view) setView(d.view);
+  if (d.tool) setTool(tool === d.tool ? 'look' : d.tool); if (d.tab) setTab(+d.tab);
+  if (d.pick) { pick = d.pick; tool = 'build'; tab = -1; sheet = null; setView(LINE[pick] || BLD[pick].io ? 'pipe' : view === 'pipe' ? 'none' : view); }
+  if (d.pick && compact && !LINE[pick] && !BLD[pick].line) { ghost = { t: pick, i: POD }; snapGhost(cam.x, cam.y, 14); }
+  if (d.man) { sheet = { k: 'man', i: +d.man }; if (tool !== 'look') setTool('look'); focus(s.p[+d.man].i); } if (d.go) focus(+d.go);
+  if (d.hire) { Sim.recruit(s, +d.hire); sheet = null; } if (d.role) s.p[sheet.i].role = d.role; if (d.sk) Sim.train(s.p[sheet.i], d.sk); if (d.rm) { const q = Sim.bAt(s, sheet.i); Sim.demolish(s, q ? q.i : sheet.i, d.rm); }
+  if (x === 'close') sheet = null; if (x === 'offer') sheet = { k: 'offer' }; if (x === 'menu') sheet = sheet && sheet.k === 'menu' ? null : { k: 'menu' };
+  if (x === 'onoff') { const q = Sim.bAt(s, sheet.i); q.on = !q.on; } if (x === 'cancel') Sim.order(s, 'cancel', sheet.i);
+  if (x === 'sure') sheet.sure = 1; if (x === 'keep') sheet.sure = 0; if (x === 'on') $('#end').hidden = true;
+  if (x === 'new') { $('#end').hidden = true; start(Sim.create(Date.now() % 99991)); store(); }
+  held = false; b.blur(); ui(true);
+});
+function focus(i) { const [x, y] = xy(i); cam.x = x + .5; cam.y = y; clamp(); }
+function clamp() { cam.z = Math.max(Math.max(vw / W, vh / H) * .8, Math.min(80, cam.z)); const a = vw / cam.z / 2, b = vh / cam.z / 2; cam.x = a * 2 > W ? W / 2 : Math.max(a - 4, Math.min(W - a + 4, cam.x)); cam.y = b * 2 > H ? H / 2 : Math.max(b - 2, Math.min(H - b + 2, cam.y)); }
+
+/* ---------- 滑鼠與鍵盤 ---------- */
+const P = new Map(), keys = new Set(); let pan = null, moved = false;
+const toMap = e => [(e.clientX - vw / 2) / cam.z + cam.x, (e.clientY - vh / 2) / cam.z + cam.y], cellAt = e => { const [x, y] = toMap(e).map(Math.floor); return x < 0 || y < 0 || x >= W || y >= H ? -1 : y * W + x; }, drag = () => tool === 'dig' || tool === 'cancel' || tool === 'build' && pick;
+function grow(i) {
+  if (i < 0 || !stroke) return; const [ax, ay] = xy(stroke.from), [bx, by] = xy(i), c = new Set(), l = tool === 'build' && BLD[pick].line;
+  if (tool === 'dig' || tool === 'cancel') for (let y = Math.min(ay, by); y <= Math.max(ay, by); y++) for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) c.add(y * W + x);
+  else if (l === 'v') for (let y = Math.min(ay, by); y <= Math.max(ay, by); y++) c.add(y * W + ax);
+  else if (l === 'h') for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) c.add(ay * W + x);
+  else if (l === 'p') { const a = [...stroke.cells], k = a.indexOf(i); if (k >= 0) { stroke.cells = new Set(a.slice(0, k + 1)); return; } a.forEach(q => c.add(q)); let [x, y] = xy(a.at(-1)); while (x !== bx || y !== by) { if (Math.abs(bx - x) >= Math.abs(by - y)) x += Math.sign(bx - x); else y += Math.sign(by - y); c.add(y * W + x); } }
+  else { stroke.from = i; c.add(i); }
+  stroke.cells = c;
+}
+function commit() {
+  if (compact) {
+    const S = stroke, cells = [...S.cells]; stroke = null; let err = ''; if (S.auto && cells.length < 2) return ui(true);
+    const n = batching(() => cells.forEach(i => { if (S.auto && s.L[pick][i]) return; const e = tool === 'build' ? Sim.order(s, 'build', i, pick) : Sim.order(s, tool, i); err = err || e; }));
+    if (S.auto) { const q = Object.values(BLD[pick].cost)[0] * n, r = Object.keys(BLD[pick].cost)[0], b = Sim.bAt(s, S.to); toast(n ? `${b && (BLD[b.t].io || '').includes(pick) ? '接到' + BLD[b.t].n + '，' : ''}${n} 格，用${RES[r]} ${q}` : '這裡本來就接好了'); } else toast(n ? `已排入 ${n} 格` : err); return ui(true);
+  }
+  const cells = [...stroke.cells]; let ok = 0, err = ''; stroke = null;
+  for (const i of cells) { const e = tool === 'build' ? Sim.order(s, 'build', i, pick) : Sim.order(s, tool, i); if (e) err = err || e; else ok++; }
+  if (!ok && err) toast(err); else if (tool === 'build' && ok && !Sim.afford(s, pick)) toast('已排入，材料夠了就會蓋'); ui(true);
+}
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => {
+  try { cv.setPointerCapture(e.pointerId); } catch { } P.set(e.pointerId, e); moved = false; if (!compact && tab >= 0 && !pick) { tab = -1; tool = 'look'; ui(true); }
+  if (P.size === 2) { stroke = null; const [a, b] = [...P.values()]; pan = { two: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: cam.z }; return; }
+  if (compact && e.button === 0) {
+    const [x, y] = toMap(e); finger = [e.clientX, e.clientY]; $('#toast').style.opacity = 0;
+    if (ghost) { const [w, h] = Sim.size(ghost.t), [a, b] = xy(ghost.i); pan = x > a - 1 && x < a + w + 1 && y > b - h && y < b + 2 ? { hold: [a + w / 2 - x, b + 1 - h / 2 - y] } : { x: e.clientX, y: e.clientY, b: 0 }; return; }
+    if (tool === 'build' && LINE[pick]) { const i = near(x, y, pick); if (i >= 0) stroke = { from: i, cells: new Set([i]), auto: 1 }; else pan = { x: e.clientX, y: e.clientY, b: 0 }; return; }
+  }
+  if (e.button === 0 && drag()) { const i = cellAt(e); if (i >= 0) stroke = { from: i, cells: new Set([i]) }; } else pan = { x: e.clientX, y: e.clientY, b: e.button };
+});
+cv.addEventListener('pointermove', e => {
+  mouse = [e.clientX, e.clientY]; hov = cellAt(e); if (!P.has(e.pointerId)) return; const p0 = P.get(e.pointerId); P.set(e.pointerId, e);
+  if (pan && pan.two) { const [a, b] = [...P.values()]; if (b) { cam.z = pan.z * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pan.two; clamp(); } return; }
+  finger = [e.clientX, e.clientY];
+  if (stroke && stroke.auto) { const [x, y] = toMap(e), n = near(x, y, pick, 1.2), i = n >= 0 ? n : hov; if (i >= 0 && i !== stroke.to) { stroke.to = i; stroke.end = n >= 0; stroke.cells = new Set(route(stroke.from, i, pick)); } return; }
+  if (pan && pan.hold) { const [x, y] = toMap(e); snapGhost(x + pan.hold[0], y + pan.hold[1], 1.6); ui(true); return; }
+  if (stroke) return grow(hov); if (!pan) return; if (Math.hypot(e.clientX - pan.x, e.clientY - pan.y) > 5) moved = true; if (moved) { cam.x -= (e.clientX - p0.clientX) / cam.z; cam.y -= (e.clientY - p0.clientY) / cam.z; clamp(); }
+});
+cv.addEventListener('pointerup', e => { if (!P.delete(e.pointerId)) return; if (stroke) return commit(); if (pan && pan.hold) { pan = null; return; } if (ghost && pan && !moved && !pan.two) { const [x, y] = toMap(e); snapGhost(x, y, 2.5); pan = null; ui(true); return; } if (pan && !moved && !pan.two) { if (pan.b === 2) { if (tool !== 'look') setTool('look'); else sheet = null; ui(true); } else if (pan.b === 0) tap(e); } if (!P.size) pan = null; });
+cv.addEventListener('pointercancel', e => { P.delete(e.pointerId); stroke = null; pan = null; }); cv.addEventListener('pointerleave', () => { if (!P.size) { mouse = null; hov = -1; } });
+cv.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = toMap(e); cam.z *= Math.exp(-e.deltaY * .0014); clamp(); cam.x = x - (e.clientX - vw / 2) / cam.z; cam.y = y - (e.clientY - vh / 2) / cam.z; clamp(); }, { passive: false });
+function tap(e) { const i = cellAt(e); if (i < 0) return; const [x, y] = toMap(e), k = s.p.findIndex(p => !p.dead && Math.abs(p.x + .5 - x) < .5 && y > p.y - .9 && y < p.y + 1); if (compact && tab >= 0) { tab = -1; tool = 'look'; ui(true); return; } const was = sheet; sheet = compact && was && was.k === 'man' && Sim.bAt(s, i) ? { k: 'cell', i } : k >= 0 ? { k: 'man', i: k } : compact && (was || !(Sim.bAt(s, i) || Sim.PODC.includes(i) || s.lad[i] || s.j.some(j => j.i === i))) ? null : { k: 'cell', i }; ui(true); }
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (/^[wasd]$|^arrow/.test(k)) { keys.add(k); e.preventDefault(); return; }
+  if (k === ' ') { e.preventDefault(); speed = speed ? 0 : 1; } else if (k === 'f') setTool(tool === 'dig' ? 'look' : 'dig'); else if (k === 'c') setTool(tool === 'cancel' ? 'look' : 'cancel'); else if (k >= '1' && k <= '5') setTab(+k - 1); else if (k === 'escape') { if (tool !== 'look') setTool('look'); else sheet = null; } else if (k === 'h') focus(POD); else if ({ z: 1, x: 1, v: 1, b: 1 }[k]) setView({ z: 'none', x: 'gas', v: 'heat', b: 'pipe' }[k]); else return; ui(true);
+});
+addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
+
+/* ---------- 存檔與主迴圈 ---------- */
+const snap = () => ({ game: Sim.save(s), cam: { ...cam }, speed });
+function store() { try { localStorage.setItem(KEY, JSON.stringify(snap())); } catch { } }
+function start(g, c) { s = g; ghost = null; batch = []; seen = {}; endSeen = !!g.won; sheet = null; tab = -1; tool = 'look'; pick = null; view = 'none'; cam = c || { x: 32.5, y: 22, z: Math.max(24, Math.min(46, vw / 36)) }; Ground.reset(); Ground.update(s); clamp(); air(); light(); ui(true); }
+function size() { vw = innerWidth; vh = innerHeight; const d = Math.min(2, devicePixelRatio || 1); cv.width = vw * d; cv.height = vh * d; if (s) clamp(); }
+addEventListener('resize', size); addEventListener('visibilitychange', () => document.hidden && store());
+let last = 0, acc = 0, uiT = 0, svT = 0;
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; clock2 += dt; const plan = compact && (stroke || ghost); if (speed) clock += dt;
+  if (keys.size) { const v = 16 * dt * 34 / cam.z, on = (...a) => a.some(k => keys.has(k)); cam.x += v * (on('d', 'arrowright') - on('a', 'arrowleft')); cam.y += v * (on('s', 'arrowdown') - on('w', 'arrowup')); clamp(); }
+  if (speed && !s.over && !plan) { acc = Math.min(1.2, acc + dt * speed); while (acc >= .1) { Sim.step(s); acc -= .1; } }
+  uiT += dt; svT += dt; if (uiT > .2) { uiT = 0; Ground.update(s); air(); light(); ui(); danger(); } if (svT > 6) { svT = 0; store(); }
+  hoverCard(); draw(dt); requestAnimationFrame(frame);
+}
+function boot(d) { size(); let m = ''; try { m = localStorage.getItem(MODE); } catch { } compact = m ? m === 'small' : Math.min(vw, vh) < 560 && matchMedia('(pointer:coarse)').matches || vw < 560; let q = d && d.game ? d : null; if (!q) try { q = JSON.parse(localStorage.getItem(KEY)); } catch { } const g = q && Sim.load(q.game); start(g || Sim.create(7), g && q.cam); if (g) speed = q.speed ?? 1; requestAnimationFrame(frame); }
+const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(snap); if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
+window.__game = { get s() { return s; }, set s(v) { start(v); }, get cam() { return cam; }, get mode() { return [compact, tool, pick, speed, ghost]; }, cell: i => { const [x, y] = xy(i); return [(x + .5 - cam.x) * cam.z + vw / 2, (y + .5 - cam.y) * cam.z + vh / 2]; } };
+}
