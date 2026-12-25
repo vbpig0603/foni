@@ -112,7 +112,7 @@ const Sim = (() => {
       p: [newbie('阿岩', { dig: 2 }, 0, 27), newbie('小苔', { build: 2 }, 1, 35), newbie('南瓜', { run: 1, lung: 1 }, 2, 38)]
     };
     for (let x = 18; x <= 22; x++) for (let y = 21; y <= 23; y++) order(s, 'dig', y * W + x);
-    return s;
+    return separate(s);
   }
 
   // L 的值：0 沒有管線，正數為「1 + 這一格分到的存量」
@@ -227,8 +227,7 @@ const Sim = (() => {
     if (LINE[j.t]) { net(s); flush(s); s.L[j.t][j.i] = 1; nets.delete(s); }
     else if (j.t === 'ladder') s.lad[j.i] = 1;
     else if (j.t === 'tile') {
-      const o = [1, -1, W, -W].map(d => j.i + d).filter(n => !solid(s, n));
-      o.forEach(n => { s.o[n] += s.o[j.i] / o.length; s.c[n] += s.c[j.i] / o.length; });
+      shove(s, j.i);
       s.g[j.i] = TILE; s.gv++; s.o[j.i] = s.c[j.i] = 0;
     } else { net(s); flush(s); s.b.push({ t: j.t, i: j.i, on: true, run: false, g: 0, why: '' }); nets.delete(s); }
   }
@@ -248,9 +247,9 @@ const Sim = (() => {
     const go = (act, to, F) => { p.act = act; p.path = trace(F.P, to); };
     const F = flood(s, p.i), { D, Q } = F, mine = new Set(s.p.filter(q => q !== p && q.act).map(q => q.act.at));
     if (p.breath < 45) {
-      const to = Q.find(i => s.o[i] > 380); p.say = '喘不過氣';
+      const to = Q.find(i => breathable(s, i) > 380); p.say = '喘不過氣';
       if (to !== undefined) return go({ k: 'air' }, to, F);
-      const best = Q.reduce((a, b) => s.o[b] > s.o[a] ? b : a, p.i); if (best !== p.i) return go({ k: 'air' }, best, F);
+      const best = Q.reduce((a, b) => breathable(s, b) > breathable(s, a) ? b : a, p.i); if (best !== p.i) return go({ k: 'air' }, best, F);
     }
     if (p.hp < 45 && D[POD] >= 0) { p.say = '回去降溫'; return go({ k: 'heal' }, POD, F); }
     if (p.food < 35 && s.r.food >= 1 && D[POD] >= 0) { p.say = '吃飯'; return go({ k: 'eat', t: 2 }, POD, F); }
@@ -258,15 +257,15 @@ const Sim = (() => {
       const w = s.b.find(b => b.t === 'toilet' && b.ok && D[b.i] >= 0 && !mine.has(b.i)); if (w) { p.say = '上廁所'; return go({ k: 'toilet', at: w.i, t: 2 }, w.i, F); }
     }
     const crank = lim => {
-      const c = s.b.find(b => { if (b.t !== 'crank' || !b.on || D[b.i] < 0 || mine.has(b.i) || s.o[b.i] < 120) return false; const n = link(s, b, 'e'); return n && n.use && n.q < n.cap * lim; });
+      const c = s.b.find(b => { if (b.t !== 'crank' || !b.on || D[b.i] < 0 || mine.has(b.i) || breathable(s, b.i) < 120) return false; const n = link(s, b, 'e'); return n && n.use && n.q < n.cap * lim; });
       if (c) { p.say = '搖發電機'; go({ k: 'crank', at: c.i }, c.i, F); return true; }
     };
     if (p.stam > 6 && p.food > 5 && crank(.12)) return; // 快斷電時先救電，再睡覺
     if (p.stam < 18) {
-      const bed = s.b.filter(b => b.t === 'bed' && D[b.i] >= 0 && !mine.has(b.i) && s.o[b.i] > 260).sort((a, b) => D[a.i] - D[b.i])[0];
+      const bed = s.b.filter(b => b.t === 'bed' && D[b.i] >= 0 && !mine.has(b.i) && breathable(s, b.i) > 260).sort((a, b) => D[a.i] - D[b.i])[0];
       p.say = '睡覺'; if (bed) return go({ k: 'sleep', at: bed.i, bed: true }, bed.i, F);
-      if (s.o[p.i] > 260) { p.act = { k: 'sleep' }; p.path = []; return; }
-      const to = Q.find(i => s.o[i] > 380); if (to !== undefined) return go({ k: 'sleep' }, to, F);
+      if (breathable(s, p.i) > 260) { p.act = { k: 'sleep' }; p.path = []; return; }
+      const to = Q.find(i => breathable(s, i) > 380); if (to !== undefined) return go({ k: 'sleep' }, to, F);
     }
     if (D[POD] < 0 && p.i !== POD) { // 受困：自己搭梯回去，手機上不必手動救援
       const to = wayHome(s, p.i); if (to >= 0) { p.say = '自己搭梯'; p.act = { k: 'escape', t: 1, to }; p.path = []; return; }
@@ -282,7 +281,7 @@ const Sim = (() => {
       for (const [dx, dy] of LINE[j.t] ? FAR : j.k === 'build' && size(j.t)[0] > 1 ? WIDE : REACH) {
         if (!dx && !dy && (j.k === 'dig' || j.t === 'tile')) continue;
         const n = (y + dy) * W + x + dx; if (x + dx < 0 || x + dx >= W || n < 0 || n >= N || D[n] < 0 || !stand(s, n)) continue;
-        if (s.o[n] < 220 && p.breath < 85) { bad = '那裡缺氧'; continue; }
+        if (breathable(s, n) < 220 && p.breath < 85) { bad = '那裡缺氧'; continue; }
         if (s.T[n] > 48 + p.sk.heat * 6 && p.hp < 80) { bad = '那裡太熱'; continue; }
         const q = D[n] + (dy === -1 && !dx && j.k === 'dig' ? 1.5 : 0); if (q < d) { d = q; to = n; }
       }
@@ -290,19 +289,20 @@ const Sim = (() => {
       j.why = ''; const sc = d - (j.k === 'build' ? 5 : 0) + (j.p ? -3 : 0) + (p.role === 'any' || p.role === j.k ? 0 : 14); if (sc < bs) { bs = sc; best = [j, to]; }
     }
     if (best) { best[0].w = k; p.say = best[0].k === 'dig' ? '挖掘' : '建造'; return go({ k: 'job', job: best[0], t: 0 }, best[1], F); }
-    p.say = '閒晃'; p.wait = 1 + Math.random() * 2; const near = Q.filter(i => D[i] < 6 && s.o[i] > 400 && s.T[i] < 40);
+    p.say = '閒晃'; p.wait = 1 + Math.random() * 2; const near = Q.filter(i => D[i] < 6 && breathable(s, i) > 400 && s.T[i] < 40);
     if (near.length) go({ k: 'idle' }, near[Math.random() * near.length | 0], F);
   }
 
   function person(s, p, k, dt) {
     if (p.dead) return;
-    const o2 = s.o[p.i], T = s.T[p.i], use = Math.min(o2, 60 * dt); s.o[p.i] -= use; s.c[p.i] += use * .6; flow(s, 'o', 0, use);
+    const at = nose(s, p.i), o2 = s.o[at], T = s.T[p.i], use = Math.min(o2, 60 * dt); s.o[at] -= use; p.co = (p.co || 0) + use * .6; if (p.co > 100 && emit(s, s.g[p.i - W] === OPEN ? p.i - W : p.i, 'c', p.co)) p.co = 0; // 吐氣存滿一口才放出一格二氧化碳
+    flow(s, 'o', 0, use);
     p.breath = Math.max(0, Math.min(100, p.breath + (o2 > 220 ? 16 : -4 / (1 + p.sk.lung * .35)) * dt));
     p.food = Math.max(0, p.food - .5 * dt); flow(s, 'f', 0, .01 * dt);
     p.blad += 1.25 * dt; if (p.blad >= 100) { p.blad = 0; p.mood = Math.max(0, p.mood - 8); say(s, p.n + '憋不住了，需要馬桶', p.i); }
     const hx = p.sk.heat * 6, hot = T > 40 + hx, cold = T < 2, hurt = (T > 52 + hx ? 1.2 + (T - 52 - hx) * .08 : 0) + (p.breath <= 0 ? 4 : 0) + (p.food <= 0 ? .8 : 0);
     p.hp = Math.max(0, Math.min(100, p.hp + (hurt ? -hurt : 1.5) * dt));
-    p.mood = Math.max(0, Math.min(100, p.mood + (hot || cold || s.c[p.i] > 700 || p.breath < 60 || p.food < 15 ? -.9 : .12) * dt));
+    p.mood = Math.max(0, Math.min(100, p.mood + (hot || cold || !o2 || p.breath < 60 || p.food < 15 ? -.9 : .12) * dt));
     if (p.hp <= 0) { p.faint += dt; if (p.faint === dt) { say(s, p.n + '昏倒了，快讓那裡恢復安全', p.i); release(s, k); p.act = p.path = null; } if (s.away) p.faint = Math.min(p.faint, dt * 2); else if (p.faint > (p.lim || 40)) { p.dead = true; s.stat.lost++; say(s, '失去了' + p.n, p.i); if (s.p.every(q => q.dead)) s.over = true; } p.say = '昏迷'; if (!hurt) p.hp = 1; return; }
     if (p.faint) { if (p.hp < 25) { p.say = '恢復中'; return; } p.faint = 0; p.lim = 0; }
     if (!stand(s, p.i) && !(p.act && p.act.k === 'escape')) { release(s, k); p.act = p.path = null; if (!solid(s, p.i + W)) p.i += W; p.fall = true; }
@@ -327,7 +327,7 @@ const Sim = (() => {
     else if (a.k === 'crank') { const b = bAt(s, a.at), n = b && link(s, b, 'e'); if (!n || n.q >= n.cap * .95 || p.food < 5 || p.stam < 4) return done(); p.work = true; learn(s, p, dt); const v = Math.min(n.cap - n.q, BLD.crank.e * (1 + .25 * p.sk.run) * dt); n.q += v; flow(s, 'e', v, 0); }
     else if (a.k === 'toilet') { a.t -= dt; if (a.t <= 0) { const b = bAt(s, a.at), w = b && link(s, b, 'w'), d = b && link(s, b, 'd'); if (w && d && w.q >= 3 && d.cap - d.q >= 6) { w.q -= 3; d.q += 6; flow(s, 'w', 0, 3); p.blad = 0; p.mood = Math.min(100, p.mood + 4); s.ran.toilet = 1; } done(); } }
     else if (a.k === 'pick') { a.t -= dt * (1 + .25 * p.sk.run); p.work = true; learn(s, p, dt * 3); if (a.t <= 0) { const b = bAt(s, a.at); if (b && b.g >= 1) { b.g = 0; s.r.food += 3; s.stat.harvest++; } done(); } }
-    else if (a.k === 'air') { if (p.breath > 92) done(); else if (s.o[p.i] < 220) { a.w = (a.w || 0) + dt; if (a.w > 1.5) done(); } }
+    else if (a.k === 'air') { if (p.breath > 92) done(); else if (breathable(s, p.i) < 220) { a.w = (a.w || 0) + dt; if (a.w > 1.5) done(); } }
     else if (a.k === 'heal') { if (p.hp > 85) done(); }
     else if (a.k === 'escape') { a.t -= dt; p.work = true; if (a.t <= 0) { const n = a.to; for (const q of [n, n - W]) if (s.g[q] !== OPEN && MAT[s.g[q]].hard) { s.g[q] = OPEN; s.gv++; s.o[q] = s.c[q] = 0; s.stat.dug++; } if (n === p.i - W) s.lad[p.i] = 1; if (!stand(s, n)) s.lad[n] = 1; s.dirty = n; p.i = n; done(); } }
     else { p.wait -= dt; if (p.wait <= 0) done(); }
@@ -361,7 +361,7 @@ const Sim = (() => {
       if (d.e > 0) {
         if (b.t === 'geo') { const v = Math.min(room('e'), d.e * dt); n.e.q += v; flow(s, 'e', v, 0); b.run = true; continue; }
         if (room('e') < 1) { b.why = '電已滿，待命'; continue; }
-        if (b.t === 'gen') { if (s.r.coal < .1) { b.why = '缺煤'; continue; } if (!was && n.e.q > n.e.cap * .5) { b.why = '電還夠，待命'; continue; } s.r.coal -= .12 * dt; s.c[i] += 48 * dt; s.T[i] += 3 * dt; }
+        if (b.t === 'gen') { if (s.r.coal < .1) { b.why = '缺煤'; continue; } if (!was && n.e.q > n.e.cap * .5) { b.why = '電還夠，待命'; continue; } if (!emit(s, i, 'c', 48 * dt)) { b.why = '廢氣排不出去'; continue; } s.r.coal -= .12 * dt; s.T[i] += 3 * dt; }
         if (b.t === 'hgen') { if (n.h.q < .1) { b.why = '缺氫'; continue; } n.h.q -= .3 * dt; s.T[i] += 1.2 * dt; flow(s, 'e', d.e * dt, 0); }
         n.e.q = Math.min(n.e.cap, n.e.q + d.e * dt); b.run = true; s.ran[b.t] = 1; continue;
       }
@@ -376,7 +376,7 @@ const Sim = (() => {
       const why = {
         oxy: () => s.r.algae < .1 ? '缺藻' : s.o[i] + s.c[i] > (was ? 950 : 750) ? '氣壓夠了，待命' : '',
         elec: () => n.w.q < .1 ? '缺水' : room('h') < .1 ? '氫滿了，接氫發電機' : s.o[i] + s.c[i] > (was ? 1050 : 850) ? '氣壓夠了，待命' : '',
-        grow: () => n.w.q < .1 ? '缺水' : s.c[i] < (was ? 40 : 110) ? '附近二氧化碳不多，待命' : '',
+        grow: () => n.w.q < .1 ? '缺水' : s.c[richest(s, b, 'c')] < (was ? 40 : 110) ? '附近二氧化碳不多，待命' : '',
         melt: () => s.r.ice < .1 ? '缺冰' : n.w.q > n.w.cap * (was ? .6 : .45) ? '水還夠，待命' : '',
         pure: () => n.d.q < .3 ? '沒有污水，待命' : room('w') < .3 ? '水管滿了' : s.r.dirt < 1 ? '缺土石' : '',
         cool: () => s.T[i] < (was ? 14 : 20) ? '夠涼了，待命' : n.w.q < .1 ? '缺水' : room('d') < .3 ? '污水滿了' : ''
@@ -384,9 +384,9 @@ const Sim = (() => {
       if (why) { b.why = why; continue; }
       if (n.e.q < (was ? .5 : 3)) { b.why = '沒電'; continue; }
       n.e.q += d.e * dt; flow(s, 'e', 0, -d.e * dt); b.run = true; s.ran[b.t] = 1;
-      if (b.t === 'oxy') { const a = .2 * dt, re = Math.min(1, s.cult / a); s.cult = Math.max(0, s.cult - a); s.r.algae -= a; s.o[i] += 380 * dt; s.T[i] += .25 * dt; flow(s, 'o', 380 * dt * re, 0); }
-      if (b.t === 'elec') { n.w.q -= .2 * dt; n.h.q += .28 * dt; s.o[i] += 400 * dt; s.T[i] += .5 * dt; flow(s, 'w', 0, .2 * dt); flow(s, 'o', 400 * dt, 0); }
-      if (b.t === 'grow') { const v = Math.min(s.c[i], 260 * dt), f = v / 260; s.c[i] -= v; n.w.q -= .07 * f; s.r.algae += .17 * f; s.cult += .17 * f; s.o[i] += 150 * f; flow(s, 'w', 0, .07 * f); flow(s, 'o', 150 * f, 0); }
+      if (b.t === 'oxy') { const a = .2 * dt, re = Math.min(1, s.cult / a); s.cult = Math.max(0, s.cult - a); s.r.algae -= a; emit(s, i, 'o', 380 * dt); s.T[i] += .25 * dt; flow(s, 'o', 380 * dt * re, 0); }
+      if (b.t === 'elec') { n.w.q -= .2 * dt; n.h.q += .28 * dt; emit(s, i - 2 * W, 'o', 400 * dt); s.T[i] += .5 * dt; flow(s, 'w', 0, .2 * dt); flow(s, 'o', 400 * dt, 0); }
+      if (b.t === 'grow') { const q = richest(s, b, 'c'), v = Math.min(s.c[q], 260 * dt), f = v / 260; s.c[q] -= v; n.w.q -= .07 * f; s.r.algae += .17 * f; s.cult += .17 * f; emit(s, i - W, 'o', 150 * f); flow(s, 'w', 0, .07 * f); flow(s, 'o', 150 * f, 0); }
       if (b.t === 'melt') { const v = .5 * dt; s.r.ice -= v; n.w.q += v; s.T[i] -= 2 * dt * (s.T[i] > 4); }
       if (b.t === 'pure') { const v = .4 * dt; n.d.q -= v; n.w.q += v; s.r.dirt -= .06 * dt; s.r.fert += .05 * dt; flow(s, 'w', v, 0); }
       if (b.t === 'cool') {
@@ -396,8 +396,30 @@ const Sim = (() => {
     }
   }
 
+  /* 一格只裝一種氣體：o 和 c 同一格最多一個不是 0，兩個都是 0 就是真空。
+     所有放氣、排擠、搬動都要經過這一段，不可以直接把另一種氣體加進格子 */
+  const other = k => k === 'o' ? 'c' : 'o', AROUND = [1, -1, -W, W];
+  const room = (s, i, k) => s.g[i] === OPEN && !s[other(k)][i];
+  /* 從 i 往外找最近的一格，裝的是同一種氣體或真空 */
+  function nearest(s, i, k, max) { const Q = [i], seen = new Set(Q); for (let h = 0; h < Q.length && h < max; h++) { const a = Q[h]; if (h && room(s, a, k)) return a; for (const d of AROUND) { const n = a + d; if (s.g[n] === OPEN && !seen.has(n)) { seen.add(n); Q.push(n); } } } return -1; }
+  /* 把 i 格的氣體整份擠到別處，讓 i 變成真空。沒地方去就失敗 */
+  function shove(s, i, max = 400) { const k = s.o[i] ? 'o' : 'c'; if (!s[k][i]) return true; const n = nearest(s, i, k, max); if (n < 0) return false; s[k][n] += s[k][i]; s[k][i] = 0; return true; }
+  /* 在 i 格放出氣體：先找隔壁同種或真空的格子，都沒有就把原本那格的氣體擠開 */
+  function emit(s, i, k, v) { let n = room(s, i, k) ? i : -1; if (n < 0) for (const d of AROUND) if (room(s, i + d, k) && s[k][i + d]) { n = i + d; break; } if (n < 0 && shove(s, i)) n = i; if (n < 0) return false; s[k][n] += v; return true; }
+  /* 人用頭和腳周圍的空氣呼吸，取氧最多的那一格 */
+  const nose = (s, i) => { let b = i; for (const n of [i - W, i - W - 1, i - W + 1, i - 1, i + 1]) if (s.g[n] === OPEN && s.o[n] > s.o[b]) b = n; return b; }, breathable = (s, i) => s.o[nose(s, i)];
+  const richest = (s, b, k) => { const F = foot(b.t, b.i), [w] = size(b.t), A = [...F, ...F.filter((_, h) => h % w === 0).map(i => i - 1), ...F.filter((_, h) => h % w === w - 1).map(i => i + 1)]; return A.reduce((a, n) => s.g[n] === OPEN && s[k][n] > s[k][a] ? n : a, b.i); };
+  /* 把混在同一格的氣體分開（開新地圖和讀舊存檔用）。每個相通的空間裡，二氧化碳放最下面，總量不變 */
+  function separate(s) {
+    const seen = new Uint8Array(N); for (let i = 0; i < N; i++) {
+      if (s.g[i] !== OPEN) s.o[i] = s.c[i] = 0;
+      if (seen[i] || s.g[i] !== OPEN) continue; const Q = [i]; seen[i] = 1; let mixed = false; for (let h = 0; h < Q.length; h++) { mixed = mixed || s.o[Q[h]] > 0 && s.c[Q[h]] > 0; for (const d of AROUND) { const n = Q[h] + d; if (s.g[n] === OPEN && !seen[n]) { seen[n] = 1; Q.push(n); } } }
+      if (!mixed) continue; const O = Q.reduce((a, q) => a + s.o[q], 0), C = Q.reduce((a, q) => a + s.c[q], 0), n = Q.length, m = n < 2 ? (C > O ? 1 : 0) : Math.max(1, Math.min(n - 1, Math.round(n * C / (O + C)))); Q.sort((a, b) => b - a); Q.forEach((q, h) => { s.c[q] = h < m ? C / m : 0; s.o[q] = h < m ? 0 : O / (n - m); });
+    } return s;
+  }
+
   /* 只走訪挖開的格子；地形有變動才重建清單 */
-  const maps = new WeakMap(), dO = new Float32Array(N), dC = new Float32Array(N), dT = new Float32Array(N);
+  const maps = new WeakMap(), dT = new Float32Array(N);
   function shape(s) {
     let m = maps.get(s); if (m && m.v === s.gv && m.g === s.g) return m;
     const { g } = s, open = [], right = [], down = [], kx = new Float32Array(N), ky = new Float32Array(N), cap = new Float32Array(N);
@@ -405,15 +427,23 @@ const Sim = (() => {
     for (let i = 0; i < N; i++) { const a = MAT[g[i]]; cap[i] = g[i] === BED || g[i] === CORE ? 0 : 1 / a.cap; if (i % W < W - 1) kx[i] = Math.min(a.k, MAT[g[i + 1]].k); if (i + W < N) ky[i] = Math.min(a.k, MAT[g[i + W]].k); }
     maps.set(s, m = { v: s.gv, g, open: Int32Array.from(open), right: Uint8Array.from(right), down: Uint8Array.from(down), kx, ky, cap }); return m;
   }
+  /* 相鄰兩格一對一對處理，隨時維持一格一種：
+     同種或真空 → 往壓力低的一邊流；二氧化碳在氧上面 → 整格對調下沉；
+     不同種且壓力差很多 → 低壓那格併進旁邊的同種格，讓出位置；差不多 → 偶爾對調，慢慢換位 */
   function gas(s) {
-    const { o, c } = s, { open, right, down } = shape(s), n = open.length;
-    for (let h = 0; h < n; h++) { const i = open[h]; dO[i] = dC[i] = 0; }
-    for (let h = 0; h < n; h++) {
-      const i = open[h], oi = o[i], ci = c[i];
-      if (right[h]) { const j = i + 1, f = .17 * (oi - o[j]), e = .17 * (ci - c[j]); dO[i] -= f; dO[j] += f; dC[i] -= e; dC[j] += e; }
-      if (down[h]) { const j = i + W, f = .17 * (oi * .98 - o[j] * 1.02), e = .15 * (ci * 1.3 - c[j] * .7); dO[i] -= f; dO[j] += f; dC[i] -= e; dC[j] += e; } // 二氧化碳較重往下沉，氧氣略往上浮
-    }
-    for (let h = 0; h < n; h++) { const i = open[h]; o[i] += dO[i]; c[i] += dC[i]; }
+    const { o, c } = s, { open, right, down } = shape(s), n = open.length, back = s.gn = (s.gn || 0) + 1 & 1;
+    const squeeze = (i, j) => { // i 是低壓，j 是高壓
+      const A = o[i] ? o : c, B = A === o ? c : o; for (const d of AROUND) { const q = i + d; if (q !== j && A[q] > 0 && s.g[q] === OPEN) { A[q] += A[i]; A[i] = 0; const v = B[j] / 2; B[j] -= v; B[i] = v; return true; } } return false;
+    };
+    const pair = (i, j, fall) => {
+      const oi = o[i], ci = c[i], oj = o[j], cj = c[j];
+      if (oi && cj || ci && oj) {
+        const pi = oi + ci, pj = oj + cj; if (pi * 1.5 < pj ? squeeze(i, j) : pj * 1.5 < pi && squeeze(j, i)) return;
+        if (fall ? ci && Math.random() < .5 : Math.random() < .08) { o[i] = oj; c[i] = cj; o[j] = oi; c[j] = ci; } return;
+      }
+      if (oi || oj) { const f = .24 * (oi - oj); o[i] -= f; o[j] += f; } else if (ci || cj) { const f = fall ? .24 * (ci * 1.02 - cj * .98) : .24 * (ci - cj); c[i] -= f; c[j] += f; }
+    };
+    for (let q = 0; q < n; q++) { const h = back ? n - 1 - q : q, i = open[h]; if (down[h]) pair(i, i + W, true); if (right[h]) pair(i, i + 1, false); }
   }
   function heat(s, r = 1) {
     const { T } = s, { kx, ky, cap } = shape(s); dT.fill(0);
@@ -457,7 +487,7 @@ const Sim = (() => {
   }
   /* 存檔：執行中的工作以指令編號記住，載入後重新分派 */
   function save(s) { net(s); flush(s); const q = JSON.parse(JSON.stringify(s, (k, v) => k === 'act' || k === 'path' ? null : typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 100) / 100 : v)); q.j.forEach(j => j.w = -1); return q; }
-  const load = q => q && q.v === 3 && Array.isArray(q.g) && q.g.length === N ? save({ kind: 'mild', gv: 0, away: false, kits: 2, got: {}, sent: {}, ...q }) : null;
+  const load = q => q && q.v === 3 && Array.isArray(q.g) && q.g.length === N ? separate(save({ kind: 'mild', gv: 0, away: false, kits: 2, got: {}, sent: {}, ...q })) : null;
 
   /* 離開：人最多到瀕死。回來：給 90 秒急救，切來切去不會重新計時 */
   const RESCUE = 90;
@@ -465,11 +495,11 @@ const Sim = (() => {
   const arrive = s => { s.away = false; for (const p of s.p) if (!p.dead && (p.faint || p.hp < 40)) p.lim = RESCUE; };
   function kit(s) { // 補給箱：氧氣灌進生命艙周圍，每人吃一餐
     if (!s.kits) return false; s.kits--; const F = flood(s, POD), near = new Set(F.Q.filter(i => F.D[i] < 14)); for (const p of s.p) if (!p.dead) { near.add(p.i); near.add(p.i - W); }
-    for (const i of near) if (s.g[i] === OPEN) { s.o[i] = Math.max(s.o[i], 900); s.c[i] = Math.min(s.c[i], 60); }
+    for (const i of near) if (s.g[i] === OPEN) { s.o[i] = Math.max(s.o[i], 900); s.c[i] = 0; }
     for (const p of s.p) if (!p.dead) { p.food = Math.max(p.food, 60); p.breath = Math.max(p.breath, 60); if (p.faint) p.hp = Math.max(p.hp, 26); } return true;
   }
   /* 示範用：把排好的指令立刻完成，不花材料 */
   function instant(s) { for (const j of [...s.j].sort((a, b) => (a.k === 'dig' ? 0 : 1) - (b.k === 'dig' ? 0 : 1))) { if (j.k === 'build') for (const [k, v] of Object.entries(BLD[j.t].cost)) s.r[k] += v; finish(s, j); } }
-  return { W, H, N, DAY, OPEN, DIRT, ALGAE, COAL, COPPER, ICE, ROCK, BED, CORE, TILE, MAT, RES, BLD, LINE, TABS, SK, COLS, GOALS, KEEP, net, link, foot, size, free, PODC, total, loop, train, recruit, POD, xy, goals, create, order, demolish, step, leap, LEAP, leave, arrive, kit, instant, RESCUE, flow, alerts, save, load, solid, stand, bAt, afford, flood };
+  return { W, H, N, DAY, OPEN, DIRT, ALGAE, COAL, COPPER, ICE, ROCK, BED, CORE, TILE, MAT, RES, BLD, LINE, TABS, SK, COLS, GOALS, KEEP, net, link, foot, size, free, PODC, total, loop, train, recruit, POD, xy, goals, create, order, demolish, step, leap, LEAP, gas, breathable, separate, leave, arrive, kit, instant, RESCUE, flow, alerts, save, load, solid, stand, bAt, afford, flood };
 })();
 if (typeof module !== 'undefined') module.exports = Sim;
